@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Л9. Модули и файлы: import, with open, pickle</title>
+<script>
+(function(){var c='system';try{c=localStorage.getItem('py-course-theme')||'system'}catch(e){}
+var d=c==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches):c==='dark';
+document.documentElement.setAttribute('data-theme',d?'dark':'light')})();
+</script>
+<style>
+/* ===== Дизайн-система курса: «тетрадь инженера» ===== */
+:root{
+  --paper:#F4EFE4; --paper-2:#EAE3D2; --card:#FFFCF5; --ink:#1D1B2E; --ink-2:#48455C; --ink-3:#625E74;
+  --line:#D6CDB8; --accent:#A83210; --accent-bg:#D9552B; --accent-soft:#F7DCCF; --on-accent:#FFFFFF;
+  --sea:#0A6968; --sea-soft:#CDE6E1; --sun:#E9B33C; --sun-soft:#F8E7B4; --plum:#73388A; --plum-soft:#EBDAF0;
+  --ok:#256B31; --ok-soft:#D5ECD6; --err:#A8221B; --err-soft:#FADFDB;
+  --shade:#1D1B2E; --marker:#F5D36B;
+  --code-bg:#FFFFFF; --code-line:#E2DAC8; --code-num:#77705D; --code-head:#EFE8D9;
+  --out-bg:#211F36; --out-ink:#EFEADF; --out-dim:#B4AFC6; --out-typed:#FFC95C; --out-err:#FFA79E;
+  --sb:rgba(29,27,46,.22); --sb-hover:rgba(29,27,46,.45);
+  --t-k:#0000FF; --t-c:#AF00DB; --t-s:#A31515; --t-m:#008000; --t-n:#098658; --t-f:#795E26; --t-t:#267F99; --t-v:#001080; --t-o:#000000;
+  --f-display:"Sitka Display","Sitka Heading","Constantia","Iowan Old Style","Palatino Linotype","Noto Serif",Georgia,serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Roboto","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SF Mono",Menlo,"DejaVu Sans Mono","Courier New",monospace;
+  --top:56px;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --paper:#13141F; --paper-2:#1B1D2B; --card:#1E2030; --ink:#EEE9DD; --ink-2:#C4C0D0; --ink-3:#A29EB3;
+  --line:#353850; --accent:#FF9166; --accent-bg:#E0633A; --accent-soft:#4A2A20; --on-accent:#14110F;
+  --sea:#5FD3C6; --sea-soft:#183B3A; --sun:#F2C55C; --sun-soft:#4A3D17; --plum:#D7A6EA; --plum-soft:#3A2646;
+  --ok:#7FD48A; --ok-soft:#1D3A24; --err:#FF9A90; --err-soft:#4A211E;
+  --shade:#07070C; --marker:#6B5516;
+  --code-bg:#1E1E1E; --code-line:#33364A; --code-num:#8E8E99; --code-head:#262838;
+  --out-bg:#0C0D15; --out-ink:#E9E4D8; --out-dim:#A09CB2; --out-typed:#FFC95C; --out-err:#FFA79E;
+  --sb:rgba(238,233,221,.2); --sb-hover:rgba(238,233,221,.42);
+  --t-k:#569CD6; --t-c:#C586C0; --t-s:#CE9178; --t-m:#6A9955; --t-n:#B5CEA8; --t-f:#DCDCAA; --t-t:#4EC9B0; --t-v:#9CDCFE; --t-o:#D4D4D4;
+  color-scheme:dark;
+}
+
+/* ===== Основа ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--paper);-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top) + 18px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.68 var(--f-body);overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;margin:0;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 1.05em}
+a{color:var(--accent);text-underline-offset:.18em}
+strong{font-weight:650}
+ul,ol{margin:0 0 1.1em;padding-left:1.35em}
+li{margin:.3em 0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--sea);outline-offset:3px;border-radius:4px}
+kbd{font:600 .82em/1 var(--f-mono);padding:.22em .5em;border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:6px;background:var(--card);white-space:nowrap}
+code{font-family:var(--f-mono);font-size:.9em}
+code,pre,kbd,.mono,.steplist,.steplist *,.expr,.expr *,.screen,.screen *,.bug-line,.bug-msg,.out,.out *,.lg-steps,.lg-steps *,.sl-expr,.sl-expr *,input[type="text"],.lp-cond,.lp-var b,.chipset button{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+p code,li code,td code,summary code,.note code{background:var(--code-bg);border:1px solid var(--code-line);border-radius:5px;padding:.08em .34em;white-space:nowrap;color:var(--t-o)}
+.term{font-weight:650;background:linear-gradient(transparent 58%,var(--marker) 58%);padding:0 .08em}
+
+/* свои полосы прокрутки: тонкие, полупрозрачные */
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sb);border-radius:99px;border:3.5px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:3px solid transparent;background-clip:content-box}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}}
+
+/* ===== Шапка и прогресс ===== */
+.progress{position:fixed;inset:0 0 auto 0;height:4px;z-index:60;background:transparent;pointer-events:none}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--accent-bg));border-radius:0 4px 4px 0}
+.topbar{position:sticky;top:0;z-index:50;height:var(--top);display:flex;align-items:center;gap:.75rem;padding:0 clamp(.75rem,3vw,1.75rem);
+  background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0;margin-right:auto;font-weight:650;font-size:.92rem;text-decoration:none;color:var(--ink)}
+.brand b{flex:none;display:grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--ink);border-radius:9px 9px 9px 2px;background:var(--sun);color:#1D1B2E;font:700 .95rem/1 var(--f-mono);box-shadow:2.5px 2.5px 0 var(--shade)}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{color:var(--ink-3);font-weight:500;font-size:.86em}
+.toc-btn{display:none;align-items:center;gap:.4rem;height:36px;padding:0 .7rem;border:1.5px solid var(--ink);border-radius:9px;background:var(--card);cursor:pointer;font-weight:600;font-size:.85rem}
+.toc-btn svg{width:16px;height:16px}
+.themes{display:flex;flex:none;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.themes button{display:flex;align-items:center;gap:.35rem;height:34px;padding:0 .6rem;border:0;background:transparent;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--ink-2)}
+.themes button+button{border-left:1.5px solid var(--ink)}
+.themes button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.themes svg{width:16px;height:16px;flex:none}
+
+/* ===== Каркас ===== */
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);max-width:1220px;margin:0 auto;padding:0 clamp(1rem,3vw,1.75rem)}
+main{min-width:0;max-width:800px;padding-bottom:4rem}
+.toc{position:sticky;top:calc(var(--top) + 1.25rem);align-self:start;max-height:calc(100vh - var(--top) - 2.5rem);overflow:auto;padding:1.1rem .4rem 1rem 0;margin-top:1.5rem}
+.toc h2{font:700 .72rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 .8rem .2rem}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1.5px solid var(--line)}
+.toc li{margin:0}
+.toc a{display:flex;gap:.6rem;align-items:baseline;padding:.42rem .5rem .42rem .8rem;margin-left:-1.5px;border-left:3px solid transparent;color:var(--ink-2);text-decoration:none;font-size:.9rem;line-height:1.3;border-radius:0 8px 8px 0}
+.toc a:hover{color:var(--ink);background:var(--paper-2)}
+.toc-n{font:600 .74rem/1 var(--f-mono);color:var(--ink-3);flex:none}
+.toc a.done .toc-n{color:var(--ok)}
+.toc a.active{color:var(--ink);font-weight:650;border-left-color:var(--accent-bg);background:var(--paper-2)}
+.toc a.active .toc-n{color:var(--accent)}
+
+/* ===== Титульный блок ===== */
+.hero{position:relative;padding:clamp(2.2rem,7vw,4.5rem) 0 clamp(1.6rem,4vw,2.6rem);margin-bottom:1rem;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(var(--line) 1.3px,transparent 1.5px);background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(115deg,transparent 30%,#000 100%);mask-image:linear-gradient(115deg,transparent 30%,#000 100%)}
+.hero-num{position:absolute;z-index:-1;right:-.03em;top:-.02em;font:italic 700 clamp(10.5rem,36vw,23rem)/.8 var(--f-display);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px var(--accent-bg);user-select:none}
+.hero-num::after{content:attr(data-n);position:absolute;left:.035em;top:.035em;z-index:-1;color:var(--sun-soft);-webkit-text-stroke:0}
+.kicker{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 1.1rem;font:700 .74rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.kicker span{padding:.42rem .65rem;border:1.5px solid var(--ink);border-radius:99px;background:var(--card);color:var(--ink)}
+.kicker span:first-child{background:var(--ink);color:var(--paper)}
+.hero h1{font-size:clamp(2.5rem,8.4vw,5rem);max-width:11ch;text-wrap:balance}
+.hero h1 em{display:block;margin-top:.6rem;font:italic 400 clamp(1.15rem,3.2vw,1.7rem)/1.25 var(--f-display);letter-spacing:0;color:var(--ink-2);max-width:22ch}
+.lead{max-width:36rem;margin:1.6rem 0 0;font-size:1.12rem;line-height:1.6;padding:1rem 1.15rem;background:var(--card);border:1.5px solid var(--ink);border-radius:4px 18px 18px 18px;box-shadow:5px 5px 0 var(--accent-bg)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:1.5rem 0 0}
+.chips li{margin:0;padding:.3rem .7rem;border:1.5px dashed var(--ink-3);border-radius:99px;font-size:.84rem;font-weight:600;background:var(--paper)}
+
+/* ===== Разделы ===== */
+.sec{padding-top:clamp(2.2rem,5vw,3.4rem)}
+.sec-head{display:flex;align-items:flex-end;gap:.9rem;margin-bottom:1.3rem;padding-bottom:.8rem;border-bottom:1.5px solid var(--ink)}
+.sec-num{flex:none;font:italic 700 clamp(3.4rem,9vw,5.2rem)/.74 var(--f-display);color:var(--accent);letter-spacing:-.04em}
+.sec-head h2{font-size:clamp(1.55rem,4.2vw,2.3rem);text-wrap:balance}
+.sec-head p{margin:.3rem 0 0;font:600 .74rem/1.2 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+h3{font-size:clamp(1.18rem,2.8vw,1.42rem);margin:2rem 0 .7rem}
+h3::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.5em;background:var(--sun);border:1.5px solid var(--ink);border-radius:3px 50% 50% 50%;transform:translateY(.03em)}
+
+/* карточки «было — стало» и план */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem;margin:1.2rem 0}
+.tile{padding:1rem 1.1rem;background:var(--card);border:1.5px solid var(--ink);border-radius:16px 16px 16px 3px}
+.tile h3{margin:0 0 .5rem;font-size:1.08rem}
+.tile h3::before{display:none}
+.tile ul{margin:0;padding-left:1.1em;font-size:.95rem}
+.tile.b{background:var(--sea-soft)} .tile.c{background:var(--sun-soft)}
+.plan{list-style:none;padding:0;margin:1.2rem 0;display:grid;gap:.55rem;counter-reset:pl}
+.plan li{counter-increment:pl;display:grid;grid-template-columns:2.6rem 1fr;align-items:baseline;gap:.2rem;margin:0;padding:.6rem .9rem .6rem .4rem;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+.plan li::before{content:counter(pl);font:italic 700 1.5rem/1 var(--f-display);color:var(--accent);text-align:center}
+.plan b{font-weight:650}
+.plan span{color:var(--ink-2);font-size:.93rem}
+
+/* ===== Выноски ===== */
+.note{--c:var(--sun);--cs:var(--sun-soft);position:relative;margin:2rem 0 1.6rem;padding:1.25rem 1.15rem .95rem;background:var(--card);border:1.5px solid var(--ink);border-radius:4px 18px 18px 18px;box-shadow:5px 5px 0 var(--c)}
+.note>:last-child{margin-bottom:0}
+.note .tag{position:absolute;top:-.82rem;left:.9rem;padding:.36rem .7rem;background:var(--cs);border:1.5px solid var(--ink);border-radius:99px;font:700 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.note.warn{--c:var(--accent-bg);--cs:var(--accent-soft)}
+.note.term-box{--c:var(--sea);--cs:var(--sea-soft)}
+.note.kr{--c:var(--plum);--cs:var(--plum-soft)}
+.recap{margin:1.8rem 0 0;padding:1rem 1.1rem;border:1.5px dashed var(--ink-3);border-radius:14px;background:var(--paper-2)}
+.recap h3{margin:0 0 .5rem;font:700 .74rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.recap h3::before{display:none}
+.recap ul{list-style:none;margin:0;padding:0}
+.recap li{position:relative;padding-left:1.6rem;margin:.38rem 0}
+.recap li::before{content:"";position:absolute;left:.15rem;top:.48em;width:.8rem;height:.42rem;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+
+/* ===== Код ===== */
+.code{margin:1.4rem 0;border:1.5px solid var(--ink);border-radius:14px 14px 14px 3px;overflow:hidden;background:var(--code-bg);box-shadow:5px 5px 0 var(--shade)}
+.code figcaption{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.38rem .5rem .38rem .9rem;background:var(--code-head);border-bottom:1.5px solid var(--ink)}
+.code-name{font:600 .78rem/1.2 var(--f-mono);color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy{flex:none;height:28px;padding:0 .65rem;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);cursor:pointer;font:600 .76rem/1 var(--f-body)}
+.copy:hover{background:var(--sun-soft)}
+.copy.ok{background:var(--ok-soft);border-color:var(--ok)}
+.code pre{margin:0;padding:.85rem 1rem .85rem 0;overflow-x:auto;font:400 .875rem/1.62 var(--f-mono);tab-size:4;color:var(--t-o);counter-reset:ln}
+.code pre code{font-size:inherit;display:block;width:max-content;min-width:100%}
+.code .l{display:inline-block;min-width:100%;min-height:1.62em;vertical-align:top;padding-left:3.5rem;position:relative;counter-increment:ln}
+.code .l::before{content:counter(ln);position:absolute;left:0;width:2.6rem;text-align:right;color:var(--code-num);user-select:none}
+.code.nonum .l{padding-left:1rem}
+.code.nonum .l::before{display:none}
+.t-k{color:var(--t-k)} .t-c{color:var(--t-c)} .t-s{color:var(--t-s)} .t-m{color:var(--t-m)} .t-n{color:var(--t-n)} .t-f{color:var(--t-f)} .t-t{color:var(--t-t)} .t-v{color:var(--t-v)}
+.out{background:var(--out-bg);color:var(--out-ink);border-top:1.5px solid var(--ink)}
+.out-label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3rem 1rem;padding:.5rem 1rem 0;font:700 .66rem/1.2 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--out-dim)}
+.out-legend{letter-spacing:.02em;text-transform:none;font-weight:500;font-size:.74rem}
+.out pre{padding:.4rem 1rem .85rem;color:var(--out-ink);counter-reset:none}
+.out .typed{color:var(--out-typed);font-weight:600;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.22em}
+.out.err{background:var(--out-bg)}
+.out.err .out-label span{color:var(--out-err)}
+.out.err pre{color:var(--out-err)}
+.out+.out{border-top:1px dashed var(--out-dim)}
+code.py{white-space:nowrap}
+
+/* ===== Таблицы ===== */
+.tbl-wrap{margin:1.3rem 0;overflow-x:auto;border:1.5px solid var(--ink);border-radius:14px 14px 14px 3px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{padding:.55rem .85rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:700 .7rem/1.2 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);background:var(--paper-2);border-bottom:1.5px solid var(--ink);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+table.wide{min-width:640px}
+td code{white-space:nowrap}
+.evals td:nth-child(2){white-space:nowrap}
+code.res{font-weight:600;background:var(--sun-soft);border-color:transparent;color:var(--ink)}
+code.res.bad{background:var(--err-soft);color:var(--err)}
+
+/* ===== Тренажёры ===== */
+.lab{margin:2rem 0;border:1.5px solid var(--ink);border-radius:18px 18px 18px 4px;background:var(--card);box-shadow:6px 6px 0 var(--sea);overflow:hidden}
+.lab-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;padding:.7rem 1rem;background:var(--sea-soft);border-bottom:1.5px solid var(--ink)}
+.lab-head b{padding:.3rem .6rem;border:1.5px solid var(--ink);border-radius:99px;background:var(--card);font:700 .66rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase}
+.lab-head h3{margin:0;font-size:1.12rem}
+.lab-head h3::before{display:none}
+.lab-body{padding:1rem}
+.lab-body>p:first-child{color:var(--ink-2);font-size:.95rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:38px;padding:.3rem .85rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--sun);color:#1D1B2E;font-weight:650;font-size:.9rem;cursor:pointer;box-shadow:3px 3px 0 var(--shade)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shade)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default;box-shadow:none;transform:none}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.field{display:flex;flex-direction:column;gap:.25rem;font-size:.84rem;font-weight:600;color:var(--ink-2);min-width:0}
+.field input[type="text"],.field input[type="number"]{width:100%;height:40px;padding:0 .7rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--code-bg);color:var(--t-o);font:500 1rem/1 var(--f-mono)}
+input[type="range"]{width:100%;accent-color:var(--accent-bg);height:28px}
+.say{margin:.9rem 0 0;padding:.7rem .85rem;border-left:4px solid var(--sea);background:var(--paper-2);border-radius:0 10px 10px 0;font-size:.95rem}
+.mono{font-family:var(--f-mono)}
+
+/* ===== Проверь себя ===== */
+.quiz{counter-reset:q;margin-top:1.2rem}
+.quiz-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin:1rem 0}
+.quiz-score{font-weight:650}
+.q{counter-increment:q;margin:.8rem 0;border:1.5px solid var(--ink);border-radius:14px 14px 14px 3px;background:var(--card)}
+.q[open]{box-shadow:5px 5px 0 var(--plum)}
+.q summary{display:grid;grid-template-columns:2.4rem 1fr 1.6rem;gap:.5rem;align-items:start;padding:.85rem .9rem;cursor:pointer;list-style:none;font-weight:600}
+.q summary::-webkit-details-marker{display:none}
+.q summary::before{content:counter(q);font:italic 700 1.6rem/1 var(--f-display);color:var(--plum);text-align:center}
+.q summary::after{content:"+";display:grid;place-items:center;width:1.6rem;height:1.6rem;border:1.5px solid var(--ink);border-radius:50%;font:700 1rem/1 var(--f-mono);background:var(--plum-soft)}
+.q[open] summary::after{content:"–"}
+.q .a{padding:0 .9rem .9rem 3.4rem}
+.q .a>:last-child{margin-bottom:0}
+.q .mark{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.q .mark .btn{min-height:32px;font-size:.8rem;box-shadow:2px 2px 0 var(--shade)}
+.q[data-mark="yes"]{border-color:var(--ok)} .q[data-mark="no"]{border-color:var(--err)}
+.q[data-mark="yes"] summary::before{color:var(--ok)} .q[data-mark="no"] summary::before{color:var(--err)}
+.q .mark .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+.foot{margin-top:3.5rem;padding:1.2rem 1.2rem;border:1.5px solid var(--ink);border-radius:18px 18px 18px 4px;background:var(--ink);color:var(--paper)}
+.foot h2{font-size:1.35rem;margin-bottom:.4rem}
+.foot p{margin:0;opacity:.9}
+
+/* ===== Общие части тренажёров ===== */
+.chipset{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0 0}
+.chipset button{min-height:34px;padding:.2rem .7rem;border:1.5px solid var(--ink);border-radius:99px;background:var(--paper);cursor:pointer;font:600 .86rem/1 var(--f-mono)}
+.chipset button:hover{background:var(--sun-soft)}
+.chipset button[aria-pressed="true"],.chipset button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.lab .tbl-wrap{margin:.9rem 0 0;border-radius:12px}
+.lab td.bad{color:var(--err);font-weight:600}
+.lab td .v{font:600 .95rem/1.4 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.bug-case[hidden]{display:none}
+.bug-code{display:grid;gap:.25rem;padding:.55rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--code-bg);overflow-x:auto}
+.bug-line{display:flex;gap:.8rem;align-items:baseline;width:100%;min-width:max-content;padding:.38rem .65rem;border:1.5px solid transparent;border-radius:8px;background:transparent;cursor:pointer;text-align:left;font:.9rem/1.5 var(--f-mono);color:var(--t-o)}
+.bug-line code{font-size:inherit;white-space:pre}
+.bug-line:hover{border-color:var(--ink-3)}
+.bug-line.hit{border-color:var(--ok);box-shadow:inset 5px 0 0 var(--ok)}
+.bug-line.miss{border-color:var(--err);box-shadow:inset 5px 0 0 var(--err)}
+.bug-n{color:var(--code-num);user-select:none}
+.bug-msg{margin:.8rem 0 0;padding:.75rem .95rem;border-radius:10px;background:var(--out-bg);color:var(--out-err);font:.84rem/1.55 var(--f-mono);overflow-x:auto}
+.bug-msg[hidden],.bug-why[hidden]{display:none}
+.bug-why{border-left-color:var(--ok)}
+.bug-q{font-weight:650;margin:.2rem 0 .7rem}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
+.sum-grid ol{margin:0;padding-left:1.3em}
+.sum-grid dl{margin:0}
+.sum-grid dt{font-weight:700;margin-top:.55rem}
+.sum-grid dt:first-child{margin-top:0}
+.sum-grid dd{margin:0;color:var(--ink-2);font-size:.95rem}
+
+.steplist{list-style:none;margin:.9rem 0 0;padding:.5rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--code-bg);font:.9rem/1.5 var(--f-mono);counter-reset:n;color:var(--t-o);overflow-x:auto}
+.steplist li{counter-increment:n;display:flex;align-items:center;gap:.7rem;margin:.12rem 0;padding:.25rem .5rem .25rem 2.1rem;border:1.5px solid transparent;border-radius:8px;position:relative;min-width:max-content}
+.steplist li::before{content:counter(n);position:absolute;left:.6rem;color:var(--code-num)}
+.steplist li code{background:none;border:0;padding:0;white-space:pre;font-size:inherit}
+.steplist .flag{margin-left:auto;padding:.1rem .55rem;border:1.5px solid transparent;border-radius:99px;font:700 .72rem/1.5 var(--f-body);white-space:nowrap}
+.steplist li.yes{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.steplist li.yes .flag{color:var(--ok);border-color:var(--ok)}
+.steplist li.no .flag{color:var(--err);border-color:var(--err)}
+.steplist li.skip .flag{color:var(--ink-3);border-color:var(--line)}
+.steplist li.run{border-color:var(--accent-bg);box-shadow:inset 4px 0 0 var(--accent-bg)}
+.steplist li.run .flag{color:var(--accent);border-color:var(--accent-bg)}
+.nm-empty{color:var(--ink-2);font-size:.92rem;align-self:center}
+.screen{margin:.9rem 0 0;padding:.6rem .9rem;border-radius:10px;background:var(--out-bg);color:var(--out-ink);font:.9rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.screen small{display:block;font:700 .66rem/1.4 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--out-dim)}
+.bug-msg.plain{color:var(--out-ink)}
+
+.steplist .flag:empty{display:none}
+
+code.wrap{white-space:normal!important;overflow-wrap:anywhere}
+
+/* ===== Адаптив ===== */
+@media (max-width:1023px){
+  .shell{display:block}
+  main{max-width:780px;margin:0 auto}
+  .toc-btn{display:inline-flex}
+  .toc{position:fixed;z-index:45;top:var(--top);left:0;right:0;margin:0;max-height:calc(100vh - var(--top) - 3rem);padding:1rem;background:var(--paper);border-bottom:1.5px solid var(--ink);box-shadow:0 14px 30px rgba(0,0,0,.25);display:none}
+  .toc.open{display:block}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .themes button span{display:none}
+  .themes button{padding:0 .58rem}
+  .brand small{display:none}
+  .toc-btn span{display:none}
+  .code,.lab,.note,.lead{box-shadow:3px 3px 0 var(--shade)}
+  .note{box-shadow:3px 3px 0 var(--c)} .lab{box-shadow:3px 3px 0 var(--sea)} .lead{box-shadow:3px 3px 0 var(--accent-bg)}
+  .code pre{font-size:.8rem}
+  .code .l{padding-left:2.7rem}
+  .code .l::before{width:2rem}
+  .q .a{padding-left:.9rem}
+  th,td{padding:.5rem .65rem}
+}
+@media print{
+  .topbar,.progress,.toc,.copy,.lab,.quiz-bar,.mark{display:none!important}
+  .shell{display:block}
+  .q .a{display:block}
+  body{font-size:11pt}
+}
+
+
+/* ===== Только для этой лекции ===== */
+.expr{margin:.9rem 0 0;padding:.6rem .9rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--code-bg);font:600 .95rem/1.6 var(--f-mono);color:var(--t-o);overflow-x:auto;white-space:pre}
+.expr .res{color:var(--t-n)} .expr .bad{color:var(--err)}
+.op-buttons{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.op-buttons button{min-height:36px;padding:.2rem .7rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:600 .85rem/1 var(--f-mono);box-shadow:2px 2px 0 var(--shade)}
+.op-buttons button:hover{background:var(--sun-soft)}
+.op-buttons button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--shade)}
+.op-buttons button.tool{font-family:var(--f-body);background:var(--paper-2)}
+.op-buttons button[disabled]{opacity:.45;cursor:default;box-shadow:none;transform:none}
+.pick{margin:.9rem 0 0;font-weight:650;font-size:.92rem}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem;margin-top:.9rem}
+.box{padding:.6rem .75rem .7rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--card);min-height:5.5rem}
+.box>small{display:block;margin-bottom:.4rem;font:700 .68rem/1.4 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.box.disk{background:var(--paper-2);border-style:dashed}
+.box.live{background:var(--sun-soft)}
+.box.off{background:var(--paper)}
+.box ul{list-style:none;margin:0;padding:0;font:600 .92rem/1.6 var(--f-mono)}
+.box li.new{color:var(--accent)}
+.box .none{color:var(--ink-3);font-size:.88rem}
+.toggle{display:inline-flex;align-items:center;gap:.5rem;margin-top:.8rem;font-weight:600;font-size:.9rem;cursor:pointer}
+.toggle input{width:1.1rem;height:1.1rem;accent-color:var(--accent-bg)}
+@media (max-width:700px){ .two{grid-template-columns:minmax(0,1fr)} }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<header class="topbar">
+  <button class="toc-btn" type="button" aria-expanded="false" aria-controls="toc" aria-label="Оглавление">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg>
+    <span>Оглавление</span>
+  </button>
+  <a class="brand" href="#top"><b>Py</b><span>Л9 · Модули и файлы <small>· Модуль 2</small></span></a>
+  <div class="themes" role="group" aria-label="Тема оформления">
+    <button type="button" data-set="light" aria-pressed="false" title="Светлая тема" aria-label="Светлая тема">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.2 1.2M11.8 11.8 13 13M13 3l-1.2 1.2M4.2 11.8 3 13"/></svg><span>Светлая</span></button>
+    <button type="button" data-set="dark" aria-pressed="false" title="Тёмная тема" aria-label="Тёмная тема">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A6 6 0 0 1 6.4 2.5a6 6 0 1 0 7.1 7.1Z"/></svg><span>Тёмная</span></button>
+    <button type="button" data-set="system" aria-pressed="false" title="Как в системе" aria-label="Тема как в системе">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11v3"/></svg><span>Системная</span></button>
+  </div>
+</header>
+
+<div class="shell" id="top">
+<nav class="toc" id="toc" aria-label="Оглавление">
+  <h2>Оглавление</h2>
+  <ol>
+<li><a href="#start"><span class="toc-n">01</span><span>Старт: что умеем и план</span></a></li>
+<li><a href="#imports"><span class="toc-n">02</span><span>Модули и import</span></a></li>
+<li><a href="#own"><span class="toc-n">03</span><span>Свой модуль</span></a></li>
+<li><a href="#text"><span class="toc-n">04</span><span>Текстовые файлы</span></a></li>
+<li><a href="#pickle"><span class="toc-n">05</span><span>pickle</span></a></li>
+<li><a href="#persist"><span class="toc-n">06</span><span>Данные между запусками</span></a></li>
+<li><a href="#algo"><span class="toc-n">07</span><span>Модули для алгоритмов</span></a></li>
+<li><a href="#club"><span class="toc-n">08</span><span>Практикум: фитнес-клуб</span></a></li>
+<li><a href="#summary"><span class="toc-n">09</span><span>Итоги лекции</span></a></li>
+<li><a href="#quiz"><span class="toc-n">10</span><span>Проверь себя</span></a></li>
+  </ol>
+</nav>
+
+<main>
+<section class="hero">
+  <div class="hero-num" data-n="09" aria-hidden="true">09</div>
+  <p class="kicker"><span>Модуль 2 · Функции, модули, файлы, ошибки</span><span>Лекция 4 из 5 в модуле</span></p>
+  <h1>Модули и файлы <em>сохранение игры для любой программы</em></h1>
+  <p class="lead">Представь игру без сохранений: каждый запуск начинается с первого уровня. Все наши программы до сих пор были такими. Учёт студентов забывал всех, кого зачислили, стоило перезапустить ядро. Сегодня научимся складывать данные в файл и доставать их при следующем запуске. А заодно разберёмся, что такое модули и как подключать чужой и свой код.</p>
+  <ul class="chips"><li>около 60 минут</li><li>7 разделов</li><li>4 тренажёра</li><li>8 вопросов в конце</li></ul>
+</section>
+
+<!-- ============ СТАРТ ============ -->
+<section class="sec" id="start" data-toc="Старт: что умеем и план">
+  <header class="sec-head"><span class="sec-num">0</span><div><h2>С чего начинаем</h2><p>Что уже умеем и куда идём</p></div></header>
+  <p>Лектор объявил: третья контрольная проверит не только функции. В неё вошли модули, сохранение данных и обработка ошибок — нужна «программа, устойчивая к ошибкам, с сохранением данных». Модули и сохранение разбираем сегодня, устойчивость к ошибкам — на следующей лекции. Вместе с функциями это и есть программа для PL3.</p>
+  <div class="cols">
+    <div class="tile b"><h3>Что уже умеем</h3><ul><li>писать программу из функций с сигнатурами;</li><li>создавать данные в <code>main()</code> и передавать их параметрами;</li><li>менять словарь внутри функции;</li><li>подключать <code>math</code> и <code>random</code> через <code>import</code>.</li></ul></div>
+    <div class="tile c"><h3>Что будем уметь через час</h3><ul><li>подключать модули тремя способами;</li><li>писать свой модуль и подключать его;</li><li>записывать и читать текстовые файлы;</li><li>сохранять списки и словари через <code>pickle</code>;</li><li>загружать данные при старте и сохранять после каждого изменения;</li><li>замерять время и перебирать порядки модулями <code>time</code> и <code>itertools</code>.</li></ul></div>
+  </div>
+  <h3>План занятия</h3>
+  <ol class="plan">
+    <li><div><b>Модули и import.</b> <span>Три способа подключить модуль.</span></div></li>
+    <li><div><b>Свой модуль.</b> <span>Функции в отдельном файле.</span></div></li>
+    <li><div><b>Текстовые файлы.</b> <span>with open, режимы "w", "a", "r".</span></div></li>
+    <li><div><b>pickle.</b> <span>Списки и словари в файл и обратно.</span></div></li>
+    <li><div><b>Данные между запусками.</b> <span>Загрузить при старте, сохранить после изменения.</span></div></li>
+    <li><div><b>Модули для алгоритмов.</b> <span>random, time, itertools.</span></div></li>
+    <li><div><b>Практикум.</b> <span>Фитнес-клуб, который ничего не забывает.</span></div></li>
+  </ol>
+  <div class="note kr"><span class="tag">На КР</span>
+    <p>Задание лектора на слайде 72: переделать программу «Управление мероприятиями» из PL2 так, чтобы данные сохранялись в файл после каждого изменения и загружались при старте программы. Раньше это задание было про учёт студентов, а 3.12 лектор перенёс его на программу из PL2 — значит, PL3, скорее всего, будет на ней. Вторая часть — устойчивость к ошибкам — на следующей лекции.</p>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="sec" id="imports" data-toc="Модули и import">
+  <header class="sec-head"><span class="sec-num">1</span><div><h2>Модули и import</h2><p>Три способа подключить модуль</p></div></header>
+  <p><span class="term">Модуль</span> — это файл с кодом на Python, файл <code>.py</code> со всем, что в нём написано: функциями, переменными. Модуль подключают командой <code>import</code>, и после этого его функции можно вызывать. Ты делал это с первых лекций: <code>import math</code>, <code>import random</code>. Лектор показывает три способа подключения.</p>
+  <figure class="code"><figcaption><span class="code-name">imports.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">math</span>                     <span class="t-m"># 1) весь модуль</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">math</span>.<span class="t-v">pi</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">math</span>.<span class="t-f">sqrt</span>(<span class="t-n">16</span>))</span>
+<span class="l"></span>
+<span class="l"><span class="t-c">from</span> <span class="t-t">math</span> <span class="t-c">import</span> <span class="t-t">pi</span>, <span class="t-t">cos</span>        <span class="t-m"># 2) только нужные имена</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">pi</span>, <span class="t-t">cos</span>(<span class="t-n">0</span>))</span>
+<span class="l"></span>
+<span class="l"><span class="t-c">import</span> <span class="t-t">math</span> <span class="t-c">as</span> <span class="t-t">m</span>                <span class="t-m"># 3) модуль под коротким именем</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">m</span>.<span class="t-v">pi</span> * <span class="t-n">2</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">3.141592653589793
+4.0
+3.141592653589793 1.0
+6.283185307179586</pre></div></figure>
+  <ul>
+    <li><strong><code>import math</code></strong> — подключён весь модуль. К его функциям обращаются через имя модуля и точку: <code>math.sqrt(16)</code>.</li>
+    <li><strong><code>from math import pi, cos</code></strong> — подключены только названные имена. Их пишут без имени модуля: <code>pi</code>, <code>cos(0)</code>. А вот <code>math</code> при таком подключении не появляется.</li>
+    <li><strong><code>import math as m</code></strong> — тот же модуль под другим именем. Так делают, чтобы меньше печатать или чтобы обойти совпадение имён.</li>
+  </ul>
+  <p>Зачем вообще писать имя модуля перед функцией? Чтобы имена не сталкивались. Лектор называет это так же, как в теме про области видимости, — конфликт имён.</p>
+  <figure class="code"><figcaption><span class="code-name">conflict.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">from</span> <span class="t-t">math</span> <span class="t-c">import</span> <span class="t-t">pi</span></span>
+<span class="l"><span class="t-t">pi</span> = <span class="t-n">3</span>                          <span class="t-m"># своя переменная с тем же именем</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">pi</span>)                       <span class="t-m"># число π потерялось</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-c">import</span> <span class="t-t">math</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">math</span>.<span class="t-v">pi</span>)                  <span class="t-m"># с именем модуля конфликта нет</span></span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">3
+3.141592653589793</pre></div></figure>
+  <p>Модули, которые идут вместе с Python, называют стандартными: <code>math</code>, <code>random</code>, <code>time</code>, <code>os</code>, <code>pickle</code>, <code>itertools</code> и ещё сотни. В Anaconda, откуда у тебя Spyder, их уже больше, чем нужно на весь курс. Чужие модули ставят программой <code>conda</code> или <code>pip</code>, но на контрольной это не понадобится.</p>
+  <p>Лектор просит попробовать модуль <code>fractions</code> — дроби — и пишет, что его можно поставить командой <code>conda install fractions</code>. Ставить ничего не нужно: <code>fractions</code> — стандартный модуль, он уже есть и в Python, и в Spyder. Эту команду не запускай, просто подключай модуль.</p>
+  <figure class="code"><figcaption><span class="code-name">fractions_demo.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">from</span> <span class="t-t">fractions</span> <span class="t-c">import</span> <span class="t-t">Fraction</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">a</span> = <span class="t-t">Fraction</span>(<span class="t-n">1</span>, <span class="t-n">3</span>)              <span class="t-m"># дробь 1/3</span></span>
+<span class="l"><span class="t-v">b</span> = <span class="t-t">Fraction</span>(<span class="t-n">1</span>, <span class="t-n">6</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">a</span> + <span class="t-v">b</span>)                    <span class="t-m"># сумма сразу сокращена</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">a</span> * <span class="t-n">3</span>, <span class="t-v">a</span> &gt; <span class="t-v">b</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">Fraction</span>(<span class="t-n">3</span>, <span class="t-n">4</span>) + <span class="t-n">1</span>)       <span class="t-m"># с целым числом тоже можно</span></span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">1/2
+1 True
+7/4</pre></div></figure>
+  <p><code>Fraction(числитель, знаменатель)</code> — это дробь. Её складывают, умножают и сравнивают обычными знаками, а результат всегда сокращён. Это то, что лектор в сквозном примере про дроби пишет функциями сам, только готовое.</p>
+
+  <div class="lab" id="w-import">
+    <div class="lab-head"><b>Тренажёр 1</b><h3>Что доступно после import</h3></div>
+    <div class="lab-body">
+      <p>Выбери способ подключения и нажимай на выражения. Смотри, какие имена появились в программе.</p>
+      <div class="chipset" id="im-form" role="group" aria-label="Способ подключения">
+        <button type="button" aria-pressed="true">import math</button>
+        <button type="button" aria-pressed="false">from math import pi, sqrt</button>
+        <button type="button" aria-pressed="false">import math as m</button>
+      </div>
+      <p class="pick">Выражение:</p>
+      <div class="op-buttons" id="im-expr" role="group" aria-label="Выражение">
+        <button type="button">math.pi</button>
+        <button type="button">pi</button>
+        <button type="button">m.pi</button>
+        <button type="button">sqrt(16)</button>
+        <button type="button">math.sqrt(16)</button>
+        <button type="button">m.sqrt(16)</button>
+      </div>
+      <div class="expr" id="im-out" aria-live="polite"></div>
+      <p class="say" id="im-say"></p>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Модуль — файл <code>.py</code>. Подключение: <code>import math</code>, <code>from math import pi</code>, <code>import math as m</code>.</li>
+    <li>После <code>import math</code> пишут <code>math.pi</code>, после <code>from math import pi</code> — просто <code>pi</code>.</li>
+    <li>Имя модуля перед функцией спасает от конфликта имён.</li>
+    <li><code>fractions</code> — стандартный модуль, ставить его не нужно: <code>from fractions import Fraction</code>.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="sec" id="own" data-toc="Свой модуль">
+  <header class="sec-head"><span class="sec-num">2</span><div><h2>Свой модуль</h2><p>Функции в отдельном файле</p></div></header>
+  <p>Свой модуль — это просто второй файл <code>.py</code>. Положи в него функции, и любая программа из той же папки сможет их подключить. Вот модуль с расчётами для магазина.</p>
+  <figure class="code"><figcaption><span class="code-name">money.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-m"># money.py — небольшие расчёты с деньгами.</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># with_vat: float int -&gt; float</span></span>
+<span class="l"><span class="t-m"># Цена с налогом, по умолчанию 19 %.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">with_vat</span>(<span class="t-v">price</span>, <span class="t-v">percent</span>=<span class="t-n">19</span>):</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">price</span> * (<span class="t-n">100</span> + <span class="t-v">percent</span>) / <span class="t-n">100</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># euro: float -&gt; str</span></span>
+<span class="l"><span class="t-m"># Сумма в виде «12.50 евро».</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">euro</span>(<span class="t-v">amount</span>):</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">f</span><span class="t-s">"</span><span class="t-k">{</span><span class="t-v">amount</span><span class="t-k">:.2f}</span><span class="t-s"> евро"</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># Проверка: выполняется, только если запустить сам money.py</span></span>
+<span class="l"><span class="t-c">if</span> <span class="t-v">__name__</span> == <span class="t-s">"__main__"</span>:</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-s">"Проверка модуля:"</span>)</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-f">euro</span>(<span class="t-f">with_vat</span>(<span class="t-n">100</span>)))</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">Проверка модуля:
+119.00 евро</pre></div></figure>
+  <p>Здесь файл <code>money.py</code> запущен сам по себе, и выполнилась проверка внизу. Теперь программа, которая лежит в той же папке, подключает этот модуль.</p>
+  <figure class="code"><figcaption><span class="code-name">shop.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">money</span></span>
+<span class="l"><span class="t-c">from</span> <span class="t-t">money</span> <span class="t-c">import</span> <span class="t-t">euro</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">euro</span>(<span class="t-t">money</span>.<span class="t-f">with_vat</span>(<span class="t-n">10</span>)))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">euro</span>(<span class="t-t">money</span>.<span class="t-f">with_vat</span>(<span class="t-n">10</span>, <span class="t-n">7</span>)))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">money</span>.<span class="t-v">__name__</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">11.90 евро
+10.70 евро
+money</pre></div></figure>
+  <p>Строк «Проверка модуля» здесь нет. Дело в последних строках модуля. Когда Python подключает модуль, он выполняет его файл целиком. У каждого файла есть встроенная переменная <code>__name__</code>. Если файл запустили сам по себе, в ней строка <code>"__main__"</code>. Если файл подключили через <code>import</code>, в ней имя модуля, здесь <code>"money"</code>. Поэтому проверка под <code>if __name__ == "__main__":</code> работает только при запуске самого модуля. Это удобное место, чтобы проверять функции модуля.</p>
+  <div class="note warn"><span class="tag">Ловушка</span>
+    <p>Python ищет модуль в папке, из которой запущена программа. Поэтому оба файла кладут в одну папку и запускают программу кнопкой «Запуск файла» (F5): Spyder сам делает папку файла рабочей. Если модуль не найден, будет <code>ModuleNotFoundError: No module named 'money'</code>. И не называй свой модуль так же, как стандартный: файл <code>random.py</code> в своей папке закроет настоящий <code>random</code>. А если после правки модуля программа ведёт себя по-старому, перезапусти ядро: Python подключает модуль один раз за сеанс.</p>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Свой модуль — второй файл <code>.py</code> в той же папке. Подключение то же: <code>import money</code>.</li>
+    <li>При подключении файл модуля выполняется целиком.</li>
+    <li>Проверки модуля пишут под <code>if __name__ == "__main__":</code> — тогда при подключении они не выполняются.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="sec" id="text" data-toc="Текстовые файлы">
+  <header class="sec-head"><span class="sec-num">3</span><div><h2>Текстовые файлы</h2><p>with open, режимы "w", "a", "r"</p></div></header>
+  <p>Файл открывают функцией <code>open</code>: имя файла и <span class="term">режим</span> — что с ним делать. Работают с файлом внутри блока <code>with</code>. Когда блок закончился, Python сам закрывает файл, даже если внутри случилась ошибка. Лектор пишет файлы только так.</p>
+  <figure class="code"><figcaption><span class="code-name">diary.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-m"># w — записать заново</span></span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"diary.txt"</span>, <span class="t-s">"w"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-s">"Понедельник: 5 км\n"</span>)</span>
+<span class="l">    <span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-s">"Среда: 7 км\n"</span>)</span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># a — дописать в конец</span></span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"diary.txt"</span>, <span class="t-s">"a"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-s">"Пятница: 10 км\n"</span>)</span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># r — прочитать</span></span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"diary.txt"</span>, <span class="t-s">"r"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-c">for</span> <span class="t-v">line</span> <span class="t-k">in</span> <span class="t-v">f</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-v">line</span>.<span class="t-f">strip</span>())</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">Понедельник: 5 км
+Среда: 7 км
+Пятница: 10 км</pre></div></figure>
+  <div class="tbl-wrap scroll" tabindex="0"><table>
+    <thead><tr><th>Режим</th><th>Что делает</th><th>Если файла нет</th></tr></thead>
+    <tbody>
+      <tr><td><code>"w"</code> (write)</td><td>Записать заново. Старое содержимое стирается сразу при открытии.</td><td>Создаёт файл.</td></tr>
+      <tr><td><code>"a"</code> (append)</td><td>Дописать в конец. Старое содержимое остаётся.</td><td>Создаёт файл.</td></tr>
+      <tr><td><code>"r"</code> (read)</td><td>Прочитать. Режим по умолчанию: <code>open(name)</code> — то же, что <code>open(name, "r")</code>.</td><td>Ошибка <code>FileNotFoundError</code>.</td></tr>
+      <tr><td><code>"wb"</code>, <code>"rb"</code></td><td>То же для двоичных файлов — их пишет <code>pickle</code> (раздел 4).</td><td>Как у <code>"w"</code> и <code>"r"</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Метод <code>write</code> пишет строку и сам перевод строки не добавляет: <code>"\n"</code> ставят вручную. Цикл <code>for line in f</code> выдаёт файл по строкам, и в конце каждой строки стоит этот самый <code>"\n"</code>. Его убирает <code>strip()</code>. Строки из файла — это строки: числа из них достают так же, как из ввода.</p>
+  <figure class="code"><figcaption><span class="code-name">diary_total.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">total</span> = <span class="t-n">0</span></span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"diary.txt"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:   <span class="t-m"># режим "r"</span></span>
+<span class="l">    <span class="t-c">for</span> <span class="t-v">line</span> <span class="t-k">in</span> <span class="t-v">f</span>:</span>
+<span class="l">        <span class="t-v">day</span>, <span class="t-v">distance</span> = <span class="t-v">line</span>.<span class="t-f">strip</span>().<span class="t-f">split</span>(<span class="t-s">": "</span>)</span>
+<span class="l">        <span class="t-v">total</span> += <span class="t-t">int</span>(<span class="t-v">distance</span>.<span class="t-f">split</span>()[<span class="t-n">0</span>])         <span class="t-m"># "7 км" -&gt; 7</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"Всего:"</span>, <span class="t-v">total</span>, <span class="t-s">"км"</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">Всего: 22 км</pre></div></figure>
+  <div class="note warn"><span class="tag">Ловушка</span>
+    <p>В текстовых файлах всегда пиши <code>encoding="utf-8"</code>. В Windows без него русские буквы могут не записаться: будет ошибка <code>UnicodeEncodeError</code> или нечитаемые символы. И работать с файлом можно только внутри <code>with</code>: строка без отступа после блока получит <code>ValueError: I/O operation on closed file</code>.</p>
+  </div>
+
+  <div class="lab" id="w-modes">
+    <div class="lab-head"><b>Тренажёр 2</b><h3>Режимы открытия файла</h3></div>
+    <div class="lab-body">
+      <p>Впиши строку и открывай файл <code>notes.txt</code> в разных режимах. Ниже видно, что лежит в файле на диске и что программа вывела на экран.</p>
+      <label class="field" style="margin-top:.6rem">Строка для записи<input type="text" id="fm-text" value="купить хлеб" autocomplete="off" spellcheck="false" maxlength="30"></label>
+      <div class="op-buttons" id="fm-ops" role="group" aria-label="Действие">
+        <button type="button" data-op="w">"w" — записать</button>
+        <button type="button" data-op="a">"a" — дописать</button>
+        <button type="button" data-op="r">"r" — прочитать</button>
+        <button type="button" class="tool" data-op="del">удалить файл</button>
+      </div>
+      <div class="expr" id="fm-code" aria-live="polite"></div>
+      <div class="two">
+        <div class="box disk"><small>Диск: notes.txt</small><ul id="fm-file"></ul></div>
+        <div class="screen" style="margin:0"><small>Что на экране</small><span id="fm-screen"></span></div>
+      </div>
+      <p class="say" id="fm-say"></p>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li><code>with open(имя, режим, encoding="utf-8") as f:</code> — файл открыт внутри блока и сам закроется.</li>
+    <li><code>"w"</code> стирает и пишет, <code>"a"</code> дописывает, <code>"r"</code> читает.</li>
+    <li><code>f.write(текст + "\n")</code> — запись строки, <code>for line in f:</code> и <code>line.strip()</code> — чтение.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="sec" id="pickle" data-toc="pickle">
+  <header class="sec-head"><span class="sec-num">4</span><div><h2>pickle</h2><p>Списки и словари в файл и обратно</p></div></header>
+  <p>В текстовый файл пишутся только строки. А в программе данные — списки и словари записей. Перевести их в текст и обратно можно, но долго. Модуль <code>pickle</code> делает это сам: сохраняет в файл любые данные Python и восстанавливает их в точности. Pickle по-английски «мариновать»: данные консервируют на потом. Это пример со слайда 71.</p>
+  <figure class="code"><figcaption><span class="code-name">cities.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">pickle</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">cities</span> = [<span class="t-s">"Бонн"</span>, <span class="t-s">"Кёльн"</span>, <span class="t-s">"Майнц"</span>, <span class="t-s">"Трир"</span>]</span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"cities.pkl"</span>, <span class="t-s">"wb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:     <span class="t-m"># wb — записать байты</span></span>
+<span class="l">    <span class="t-t">pickle</span>.<span class="t-f">dump</span>(<span class="t-v">cities</span>, <span class="t-v">f</span>)</span>
+<span class="l"></span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"cities.pkl"</span>, <span class="t-s">"rb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:     <span class="t-m"># rb — прочитать байты</span></span>
+<span class="l">    <span class="t-v">loaded</span> = <span class="t-t">pickle</span>.<span class="t-f">load</span>(<span class="t-v">f</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">loaded</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">loaded</span> == <span class="t-v">cities</span>, <span class="t-v">loaded</span> <span class="t-k">is</span> <span class="t-v">cities</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">['Бонн', 'Кёльн', 'Майнц', 'Трир']
+True False</pre></div></figure>
+  <ul>
+    <li><strong><code>pickle.dump(данные, f)</code></strong> записывает данные в файл.</li>
+    <li><strong><code>pickle.load(f)</code></strong> читает и возвращает их. Результат нужно положить в переменную: <code>loaded = pickle.load(f)</code>.</li>
+    <li>pickle пишет не текст, а байты. Поэтому режимы <code>"wb"</code> и <code>"rb"</code>, буква b — binary, двоичный. Кодировка здесь не нужна.</li>
+    <li>Загруженный список равен сохранённому (<code>==</code>), но это новый объект (<code>is</code> даёт <code>False</code>): его собрали заново из файла.</li>
+  </ul>
+  <h3>Как пишет лектор: open и close</h3>
+  <p>На слайде 71 лектор пишет то же самое без <code>with</code>: открывает файл командой <code>open</code>, а когда всё записал или прочитал, закрывает его сам методом <code>close()</code>.</p>
+  <figure class="code"><figcaption><span class="code-name">slide71.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">pickle</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">cities</span> = [<span class="t-s">"Берн"</span>, <span class="t-s">"Базель"</span>, <span class="t-s">"Санкт-Галлен"</span>, <span class="t-s">"Цюрих"</span>]</span>
+<span class="l"><span class="t-m"># 1. сохранить</span></span>
+<span class="l"><span class="t-v">save_file</span> = <span class="t-f">open</span>(<span class="t-s">"cities.pkl"</span>, <span class="t-s">"wb"</span>)</span>
+<span class="l"><span class="t-t">pickle</span>.<span class="t-f">dump</span>(<span class="t-v">cities</span>, <span class="t-v">save_file</span>)</span>
+<span class="l"><span class="t-v">save_file</span>.<span class="t-f">close</span>()                    <span class="t-m"># закрыть самому</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># 2. загрузить</span></span>
+<span class="l"><span class="t-v">load_file</span> = <span class="t-f">open</span>(<span class="t-s">"cities.pkl"</span>, <span class="t-s">"rb"</span>)</span>
+<span class="l"><span class="t-v">loaded</span> = <span class="t-t">pickle</span>.<span class="t-f">load</span>(<span class="t-v">load_file</span>)</span>
+<span class="l"><span class="t-v">load_file</span>.<span class="t-f">close</span>()</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">loaded</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">['Берн', 'Базель', 'Санкт-Галлен', 'Цюрих']</pre></div></figure>
+  <ul>
+    <li>Результат тот же, что с <code>with</code>. Разница одна: <code>with</code> закрывает файл сам, даже если внутри случилась ошибка, а без него <code>close()</code> пишут руками. На контрольной годится и так, и так.</li>
+    <li>На слайде загруженный список записан в имя с большой буквы, а исходный — с маленькой. Для Python это два разных имени: загруженное попадает в новую переменную, а старая остаётся как была. Ошибки не будет, но и толку от загрузки тоже: дальше программа работает со старым списком.</li>
+  </ul>
+  <div class="note warn"><span class="tag">Ловушка</span>
+    <p>Забыл <code>close()</code> после записи — данные могут ещё не попасть на диск: Python копит их и пишет в файл при закрытии. Если сразу прочитать этот файл, он окажется пустым:</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-name">no_close.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">pickle</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">cities</span> = [<span class="t-s">"Берн"</span>, <span class="t-s">"Базель"</span>]</span>
+<span class="l"><span class="t-v">save_file</span> = <span class="t-f">open</span>(<span class="t-s">"cities2.pkl"</span>, <span class="t-s">"wb"</span>)</span>
+<span class="l"><span class="t-t">pickle</span>.<span class="t-f">dump</span>(<span class="t-v">cities</span>, <span class="t-v">save_file</span>)       <span class="t-m"># close() забыли</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">load_file</span> = <span class="t-f">open</span>(<span class="t-s">"cities2.pkl"</span>, <span class="t-s">"rb"</span>)</span>
+<span class="l"><span class="t-v">loaded</span> = <span class="t-t">pickle</span>.<span class="t-f">load</span>(<span class="t-v">load_file</span>)</span></code></pre><div class="out err"><div class="out-label"><span>Ошибка</span></div><pre class="scroll" tabindex="0">Traceback (most recent call last):
+  File "no_close.py", line 8, in &lt;module&gt;
+    loaded = pickle.load(load_file)
+EOFError: Ran out of input</pre></div></figure>
+  <p><code>EOFError: Ran out of input</code> — «файл кончился, а данных нет». С <code>with</code> такого не бывает: файл закрывается, как только кончается блок.</p>
+  <p>В одном файле можно сохранить и несколько словарей сразу — например, тарифы и клиентов. Их кладут в кортеж, а при загрузке распаковывают.</p>
+  <figure class="code"><figcaption><span class="code-name">club_save.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">pickle</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">tariffs</span> = {<span class="t-s">"утро"</span>: [<span class="t-s">"тренажёры"</span>]}</span>
+<span class="l"><span class="t-v">members</span> = {<span class="t-n">501</span>: {<span class="t-s">"name"</span>: <span class="t-s">"Анна"</span>, <span class="t-s">"tariff"</span>: <span class="t-s">"утро"</span>}}</span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"club.pkl"</span>, <span class="t-s">"wb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-t">pickle</span>.<span class="t-f">dump</span>((<span class="t-v">tariffs</span>, <span class="t-v">members</span>), <span class="t-v">f</span>)   <span class="t-m"># кортеж из двух</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"club.pkl"</span>, <span class="t-s">"rb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-v">tariffs2</span>, <span class="t-v">members2</span> = <span class="t-t">pickle</span>.<span class="t-f">load</span>(<span class="t-v">f</span>)   <span class="t-m"># распаковка</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">tariffs2</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">members2</span>[<span class="t-n">501</span>][<span class="t-s">"name"</span>])</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">{'утро': ['тренажёры']}
+Анна</pre></div></figure>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li><code>pickle.dump(данные, f)</code> в режиме <code>"wb"</code> — сохранить, <code>данные = pickle.load(f)</code> в режиме <code>"rb"</code> — загрузить.</li>
+    <li>pickle сохраняет любые структуры: списки, словари, кортежи, словари словарей.</li>
+    <li>Несколько словарей — одним кортежем: <code>pickle.dump((a, b), f)</code>, <code>a, b = pickle.load(f)</code>.</li>
+    <li>Без <code>with</code> файл закрывают сами: <code>f.close()</code>. Забыл после записи — при чтении <code>EOFError</code>.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="sec" id="persist" data-toc="Данные между запусками">
+  <header class="sec-head"><span class="sec-num">5</span><div><h2>Данные между запусками</h2><p>Загрузить при старте, сохранить после изменения</p></div></header>
+  <p>Задание слайда 72 устроено по простой схеме. При старте программа загружает данные из файла. После каждого изменения сохраняет их обратно. Остаётся один вопрос: что делать при самом первом запуске, когда файла ещё нет? Открыть его в режиме <code>"rb"</code> нельзя — будет <code>FileNotFoundError</code>. Поэтому сначала проверяют, есть ли файл. Это умеет стандартный модуль <code>os</code> (operating system): <code>os.path.exists(имя)</code> возвращает <code>True</code> или <code>False</code>.</p>
+  <figure class="code"><figcaption><span class="code-name">best.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">os</span></span>
+<span class="l"><span class="t-c">import</span> <span class="t-t">pickle</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># load_scores: str -&gt; dict</span></span>
+<span class="l"><span class="t-m"># Рекорды из файла. Если файла ещё нет — пустой словарь.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">load_scores</span>(<span class="t-v">filename</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-k">not</span> <span class="t-t">os</span>.<span class="t-v">path</span>.<span class="t-f">exists</span>(<span class="t-v">filename</span>):</span>
+<span class="l">        <span class="t-c">return</span> {}</span>
+<span class="l">    <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-v">filename</span>, <span class="t-s">"rb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-t">pickle</span>.<span class="t-f">load</span>(<span class="t-v">f</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># save_scores: str dict -&gt; None</span></span>
+<span class="l"><span class="t-m"># Сохраняет рекорды в файл.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">save_scores</span>(<span class="t-v">filename</span>, <span class="t-v">scores</span>):</span>
+<span class="l">    <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-v">filename</span>, <span class="t-s">"wb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">        <span class="t-t">pickle</span>.<span class="t-f">dump</span>(<span class="t-v">scores</span>, <span class="t-v">f</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">main</span>():</span>
+<span class="l">    <span class="t-v">filename</span> = <span class="t-s">"scores.pkl"</span></span>
+<span class="l">    <span class="t-v">scores</span> = <span class="t-f">load_scores</span>(<span class="t-v">filename</span>)</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-s">"Рекорды:"</span>, <span class="t-v">scores</span>)</span>
+<span class="l">    <span class="t-v">name</span> = <span class="t-f">input</span>(<span class="t-s">"Игрок: "</span>)</span>
+<span class="l">    <span class="t-v">points</span> = <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-s">"Очки: "</span>))</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">points</span> &gt; <span class="t-v">scores</span>.<span class="t-f">get</span>(<span class="t-v">name</span>, <span class="t-n">0</span>):</span>
+<span class="l">        <span class="t-v">scores</span>[<span class="t-v">name</span>] = <span class="t-v">points</span></span>
+<span class="l">        <span class="t-f">save_scores</span>(<span class="t-v">filename</span>, <span class="t-v">scores</span>)    <span class="t-m"># сохранили сразу</span></span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-s">"Новый рекорд!"</span>)</span>
+<span class="l">    <span class="t-c">else</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-s">"Рекорд не побит"</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">main</span>()</span></code></pre><div class="out"><div class="out-label"><span>Запуск 1</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Рекорды: {}
+Игрок: <span class="typed">Анна</span>
+Очки: <span class="typed">120</span>
+Новый рекорд!</pre></div><div class="out"><div class="out-label"><span>Запуск 2</span></div><pre class="scroll" tabindex="0">Рекорды: {'Анна': 120}
+Игрок: <span class="typed">Борис</span>
+Очки: <span class="typed">90</span>
+Новый рекорд!</pre></div><div class="out"><div class="out-label"><span>Запуск 3</span></div><pre class="scroll" tabindex="0">Рекорды: {'Анна': 120, 'Борис': 90}
+Игрок: <span class="typed">Анна</span>
+Очки: <span class="typed">100</span>
+Рекорд не побит</pre></div></figure>
+  <p>Программу запустили три раза подряд. Каждый запуск начинается с нуля в памяти, но рекорды на месте: их хранит файл <code>scores.pkl</code>. При первом запуске файла не было, и <code>load_scores</code> вернула пустой словарь.</p>
+  <p>Посмотри, как устроены функции. Имя файла приходит параметром, данные — тоже. Глобальных переменных по-прежнему нет: всё живёт в <code>main</code>. Функции загрузки и сохранения можно взять почти без изменений в любую программу, поменяв только начальные данные.</p>
+  <div class="note kr"><span class="tag">Правило</span>
+    <p>Сохраняй сразу после каждого изменения, а не один раз при выходе. Если программа упадёт или ядро перезапустят до пункта «выход», всё, что сделано за запуск, пропадёт. А при сохранении после каждого изменения пропасть может только одно последнее действие, которое ещё не успели записать.</p>
+  </div>
+
+  <div class="lab" id="w-runs">
+    <div class="lab-head"><b>Тренажёр 3</b><h3>Память и диск</h3></div>
+    <div class="lab-body">
+      <p>Программа ведёт список покупок и хранит его в файле <code>shop.pkl</code>. Запускай её, добавляй покупки и перезапускай ядро. Одна рамка — память программы, другая — файл на диске. Попробуй выключить сохранение после изменений.</p>
+      <div class="op-buttons" id="pr-ops" role="group" aria-label="Действие">
+        <button type="button" data-op="start">запустить программу</button>
+        <button type="button" data-op="add">добавить покупку</button>
+        <button type="button" data-op="restart">перезапустить ядро</button>
+        <button type="button" class="tool" data-op="del">удалить файл</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="pr-auto" checked> сохранять после каждого изменения</label>
+      <div class="two">
+        <div class="box" id="pr-mem-box"><small>Память программы</small><ul id="pr-mem"></ul></div>
+        <div class="box disk"><small>Диск: shop.pkl</small><ul id="pr-disk"></ul></div>
+      </div>
+      <p class="say" id="pr-say" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>При старте: если файл есть — <code>pickle.load</code>, если нет — начальные данные. Проверка: <code>os.path.exists(имя)</code>.</li>
+    <li>После каждого изменения — <code>pickle.dump</code> в тот же файл.</li>
+    <li>Имя файла и данные передают параметрами, глобальных переменных нет.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="sec" id="algo" data-toc="Модули для алгоритмов">
+  <header class="sec-head"><span class="sec-num">6</span><div><h2>Модули для алгоритмов</h2><p>random, time, itertools</p></div></header>
+  <p>Три стандартных модуля пригодятся для задач, как на первой контрольной: случайные числа, замер времени и перебор всех порядков.</p>
+  <figure class="code"><figcaption><span class="code-name">dice.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">random</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">random</span>.<span class="t-f">randint</span>(<span class="t-n">1</span>, <span class="t-n">6</span>))               <span class="t-m"># целое от 1 до 6</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-t">random</span>.<span class="t-f">choice</span>([<span class="t-s">"орёл"</span>, <span class="t-s">"решка"</span>]))   <span class="t-m"># элемент списка</span></span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">4
+решка</pre></div></figure>
+  <p>Модуль <code>time</code> замеряет, сколько работает кусок программы. <code>time.perf_counter()</code> возвращает время в секундах от какого-то момента. Сам момент неважен: замер — это разность двух вызовов.</p>
+  <figure class="code"><figcaption><span class="code-name">timing.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">time</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">start</span> = <span class="t-t">time</span>.<span class="t-f">perf_counter</span>()</span>
+<span class="l"><span class="t-v">total</span> = <span class="t-n">0</span></span>
+<span class="l"><span class="t-c">for</span> <span class="t-v">i</span> <span class="t-k">in</span> <span class="t-f">range</span>(<span class="t-n">1000000</span>):</span>
+<span class="l">    <span class="t-v">total</span> += <span class="t-v">i</span></span>
+<span class="l"><span class="t-v">elapsed</span> = <span class="t-t">time</span>.<span class="t-f">perf_counter</span>() - <span class="t-v">start</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"Сумма:"</span>, <span class="t-v">total</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Заняло: </span><span class="t-k">{</span><span class="t-v">elapsed</span><span class="t-k">:.3f}</span><span class="t-s"> с"</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">Сумма: 499999500000
+Заняло: 0.115 с</pre></div></figure>
+  <p>Число секунд у тебя будет другим: оно зависит от компьютера и от того, чем он занят. Поэтому замер повторяют несколько раз и сравнивают не точные значения, а во сколько раз выросло время, когда данных стало больше.</p>
+  <p>Модуль <code>itertools</code> умеет перебирать все порядки элементов. Функция <code>permutations</code> выдаёт их кортежами — это полный перебор маршрутов, тот самый, что был в задаче про курьера.</p>
+  <figure class="code"><figcaption><span class="code-name">orders.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">from</span> <span class="t-t">itertools</span> <span class="t-c">import</span> <span class="t-t">permutations</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">cities</span> = [<span class="t-s">"Гамбург"</span>, <span class="t-s">"Мюнхен"</span>, <span class="t-s">"Кёльн"</span>]</span>
+<span class="l"><span class="t-c">for</span> <span class="t-v">order</span> <span class="t-k">in</span> <span class="t-t">permutations</span>(<span class="t-v">cities</span>):</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-v">order</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"Порядков:"</span>, <span class="t-f">len</span>(<span class="t-t">list</span>(<span class="t-t">permutations</span>(<span class="t-v">cities</span>))))</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">('Гамбург', 'Мюнхен', 'Кёльн')
+('Гамбург', 'Кёльн', 'Мюнхен')
+('Мюнхен', 'Гамбург', 'Кёльн')
+('Мюнхен', 'Кёльн', 'Гамбург')
+('Кёльн', 'Гамбург', 'Мюнхен')
+('Кёльн', 'Мюнхен', 'Гамбург')
+Порядков: 6</pre></div></figure>
+  <p>Для трёх городов порядков 3 × 2 × 1 = 6, для десяти — уже 3 628 800. Число порядков растёт как факториал, поэтому полный перебор годится только для маленьких задач.</p>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li><code>random.randint(a, b)</code> и <code>random.choice(список)</code> — случайности.</li>
+    <li><code>time.perf_counter()</code> до и после — замер времени.</li>
+    <li><code>permutations(список)</code> из <code>itertools</code> — все порядки, их n!.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="sec" id="club" data-toc="Практикум: фитнес-клуб">
+  <header class="sec-head"><span class="sec-num">7</span><div><h2>Практикум: фитнес-клуб</h2><p>Клуб, который ничего не забывает</p></div></header>
+  <p>Берём фитнес-клуб из прошлой лекции — без глобальных переменных — и добавляем сохранение по схеме слайда 72. Две новые функции, и в <code>main</code> — загрузка при старте и сохранение после каждого изменения.</p>
+  <figure class="code"><figcaption><span class="code-name">Ivanov.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">os</span></span>
+<span class="l"><span class="t-c">import</span> <span class="t-t">pickle</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># load_data: str -&gt; tuple</span></span>
+<span class="l"><span class="t-m"># Тарифы и клиенты из файла. Нет файла — начальные данные.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">load_data</span>(<span class="t-v">filename</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-t">os</span>.<span class="t-v">path</span>.<span class="t-f">exists</span>(<span class="t-v">filename</span>):</span>
+<span class="l">        <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-v">filename</span>, <span class="t-s">"rb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">            <span class="t-c">return</span> <span class="t-t">pickle</span>.<span class="t-f">load</span>(<span class="t-v">f</span>)</span>
+<span class="l">    <span class="t-v">tariffs</span> = {</span>
+<span class="l">        <span class="t-s">"утро"</span>: [<span class="t-s">"тренажёры"</span>],</span>
+<span class="l">        <span class="t-s">"полный"</span>: [<span class="t-s">"тренажёры"</span>, <span class="t-s">"бассейн"</span>, <span class="t-s">"сауна"</span>],</span>
+<span class="l">    }</span>
+<span class="l">    <span class="t-v">members</span> = {</span>
+<span class="l">        <span class="t-n">501</span>: {<span class="t-s">"name"</span>: <span class="t-s">"Анна"</span>, <span class="t-s">"tariff"</span>: <span class="t-s">"полный"</span>,</span>
+<span class="l">              <span class="t-s">"visits"</span>: {<span class="t-s">"бассейн"</span>: <span class="t-n">2</span>}},</span>
+<span class="l">        <span class="t-n">502</span>: {<span class="t-s">"name"</span>: <span class="t-s">"Борис"</span>, <span class="t-s">"tariff"</span>: <span class="t-s">"утро"</span>, <span class="t-s">"visits"</span>: {}},</span>
+<span class="l">        <span class="t-n">504</span>: {<span class="t-s">"name"</span>: <span class="t-s">"Вера"</span>, <span class="t-s">"tariff"</span>: <span class="t-s">"полный"</span>,</span>
+<span class="l">              <span class="t-s">"visits"</span>: {<span class="t-s">"сауна"</span>: <span class="t-n">1</span>}},</span>
+<span class="l">    }</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">tariffs</span>, <span class="t-v">members</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># save_data: str dict dict -&gt; None</span></span>
+<span class="l"><span class="t-m"># Сохраняет тарифы и клиентов в файл.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">save_data</span>(<span class="t-v">filename</span>, <span class="t-v">tariffs</span>, <span class="t-v">members</span>):</span>
+<span class="l">    <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-v">filename</span>, <span class="t-s">"wb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">        <span class="t-t">pickle</span>.<span class="t-f">dump</span>((<span class="t-v">tariffs</span>, <span class="t-v">members</span>), <span class="t-v">f</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># register: dict dict str str -&gt; int</span></span>
+<span class="l"><span class="t-m"># Записывает клиента и возвращает номер карты.</span></span>
+<span class="l"><span class="t-m"># None, если такого тарифа нет.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">register</span>(<span class="t-v">tariffs</span>, <span class="t-v">members</span>, <span class="t-v">name</span>, <span class="t-v">tariff</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">tariff</span> <span class="t-k">not</span> <span class="t-k">in</span> <span class="t-v">tariffs</span>:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">None</span></span>
+<span class="l">    <span class="t-v">number</span> = <span class="t-n">0</span></span>
+<span class="l">    <span class="t-c">for</span> <span class="t-v">key</span> <span class="t-k">in</span> <span class="t-v">members</span>:              <span class="t-m"># самый большой номер карты</span></span>
+<span class="l">        <span class="t-c">if</span> <span class="t-v">key</span> &gt; <span class="t-v">number</span>:</span>
+<span class="l">            <span class="t-v">number</span> = <span class="t-v">key</span></span>
+<span class="l">    <span class="t-v">number</span> += <span class="t-n">1</span></span>
+<span class="l">    <span class="t-v">members</span>[<span class="t-v">number</span>] = {<span class="t-s">"name"</span>: <span class="t-v">name</span>, <span class="t-s">"tariff"</span>: <span class="t-v">tariff</span>,</span>
+<span class="l">                       <span class="t-s">"visits"</span>: {}}</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">number</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># add_visit: dict dict int str int -&gt; bool</span></span>
+<span class="l"><span class="t-m"># Отмечает посещения зоны, по умолчанию одно.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">add_visit</span>(<span class="t-v">tariffs</span>, <span class="t-v">members</span>, <span class="t-v">number</span>, <span class="t-v">zone</span>, <span class="t-v">count</span>=<span class="t-n">1</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">number</span> <span class="t-k">not</span> <span class="t-k">in</span> <span class="t-v">members</span> <span class="t-k">or</span> <span class="t-v">count</span> &lt; <span class="t-n">1</span>:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-v">member</span> = <span class="t-v">members</span>[<span class="t-v">number</span>]</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">zone</span> <span class="t-k">not</span> <span class="t-k">in</span> <span class="t-v">tariffs</span>[<span class="t-v">member</span>[<span class="t-s">"tariff"</span>]]:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-v">visits</span> = <span class="t-v">member</span>[<span class="t-s">"visits"</span>]</span>
+<span class="l">    <span class="t-v">visits</span>[<span class="t-v">zone</span>] = <span class="t-v">visits</span>.<span class="t-f">get</span>(<span class="t-v">zone</span>, <span class="t-n">0</span>) + <span class="t-v">count</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">True</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># main: -&gt; None</span></span>
+<span class="l"><span class="t-m"># Загружает данные при старте и сохраняет после каждого изменения.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">main</span>():</span>
+<span class="l">    <span class="t-v">filename</span> = <span class="t-s">"members.pkl"</span></span>
+<span class="l">    <span class="t-v">tariffs</span>, <span class="t-v">members</span> = <span class="t-f">load_data</span>(<span class="t-v">filename</span>)</span>
+<span class="l">    <span class="t-c">while</span> <span class="t-k">True</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-s">"1 - запись | 2 - посещение | 0 - выход"</span>)</span>
+<span class="l">        <span class="t-v">choice</span> = <span class="t-f">input</span>(<span class="t-s">"Выбор: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">        <span class="t-c">if</span> <span class="t-v">choice</span> == <span class="t-s">"1"</span>:</span>
+<span class="l">            <span class="t-v">name</span> = <span class="t-f">input</span>(<span class="t-s">"Имя: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-v">tariff</span> = <span class="t-f">input</span>(<span class="t-s">"Тариф: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-v">number</span> = <span class="t-f">register</span>(<span class="t-v">tariffs</span>, <span class="t-v">members</span>, <span class="t-v">name</span>, <span class="t-v">tariff</span>)</span>
+<span class="l">            <span class="t-c">if</span> <span class="t-v">number</span> <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-s">"Такого тарифа нет"</span>)</span>
+<span class="l">            <span class="t-c">else</span>:</span>
+<span class="l">                <span class="t-f">save_data</span>(<span class="t-v">filename</span>, <span class="t-v">tariffs</span>, <span class="t-v">members</span>)</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Клиент записан, карта </span><span class="t-k">{</span><span class="t-v">number</span><span class="t-k">}</span><span class="t-s">"</span>)</span>
+<span class="l">        <span class="t-c">elif</span> <span class="t-v">choice</span> == <span class="t-s">"2"</span>:</span>
+<span class="l">            <span class="t-v">number</span> = <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-s">"Карта: "</span>))</span>
+<span class="l">            <span class="t-v">zone</span> = <span class="t-f">input</span>(<span class="t-s">"Зона: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-v">text</span> = <span class="t-f">input</span>(<span class="t-s">"Сколько раз (Enter - один): "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-c">if</span> <span class="t-v">text</span> == <span class="t-s">""</span>:</span>
+<span class="l">                <span class="t-v">done</span> = <span class="t-f">add_visit</span>(<span class="t-v">tariffs</span>, <span class="t-v">members</span>, <span class="t-v">number</span>, <span class="t-v">zone</span>)</span>
+<span class="l">            <span class="t-c">else</span>:</span>
+<span class="l">                <span class="t-v">done</span> = <span class="t-f">add_visit</span>(<span class="t-v">tariffs</span>, <span class="t-v">members</span>, <span class="t-v">number</span>, <span class="t-v">zone</span>,</span>
+<span class="l">                                 <span class="t-v">count</span>=<span class="t-t">int</span>(<span class="t-v">text</span>))</span>
+<span class="l">            <span class="t-c">if</span> <span class="t-v">done</span>:</span>
+<span class="l">                <span class="t-f">save_data</span>(<span class="t-v">filename</span>, <span class="t-v">tariffs</span>, <span class="t-v">members</span>)</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Посещения: </span><span class="t-k">{</span><span class="t-v">members</span>[<span class="t-v">number</span>][<span class="t-s">'visits'</span>]<span class="t-k">}</span><span class="t-s">"</span>)</span>
+<span class="l">            <span class="t-c">else</span>:</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-s">"Отметить нельзя"</span>)</span>
+<span class="l">        <span class="t-c">elif</span> <span class="t-v">choice</span> == <span class="t-s">"0"</span>:</span>
+<span class="l">            <span class="t-c">break</span></span>
+<span class="l">        <span class="t-c">else</span>:</span>
+<span class="l">            <span class="t-f">print</span>(<span class="t-s">"Такого пункта нет"</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">main</span>()</span></code></pre><div class="out"><div class="out-label"><span>Запуск 1</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">1</span>
+Имя: <span class="typed">Глеб</span>
+Тариф: <span class="typed">утро</span>
+Клиент записан, карта 505
+1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">0</span></pre></div><div class="out"><div class="out-label"><span>Запуск 2</span></div><pre class="scroll" tabindex="0">1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">1</span>
+Имя: <span class="typed">Дина</span>
+Тариф: <span class="typed">полный</span>
+Клиент записан, карта 506
+1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">2</span>
+Карта: <span class="typed">505</span>
+Зона: <span class="typed">тренажёры</span>
+Сколько раз (Enter - один): <span class="typed"></span>
+Посещения: {'тренажёры': 1}
+1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">0</span></pre></div></figure>
+  <p>Программу запустили дважды. В первый раз файла не было, клуб начал с трёх клиентов из <code>load_data</code>, и Глеб получил карту 505. Во второй раз данные загрузились из файла: Дина получила уже 506, а у Глеба отметилось посещение. Что изменилось по сравнению с прошлой лекцией:</p>
+  <ul>
+    <li><strong>Начальные данные переехали из <code>main</code> в <code>load_data</code>.</strong> Функция возвращает их, только если файла ещё нет.</li>
+    <li><strong>В <code>main</code> одна строка загрузки:</strong> <code>tariffs, members = load_data(filename)</code>.</li>
+    <li><strong>После каждого успешного изменения — <code>save_data</code>.</strong> Если записать не получилось («Такого тарифа нет»), сохранять нечего.</li>
+  </ul>
+  <p>Остальные функции не изменились: они по-прежнему получают словари параметрами и меняют их на месте.</p>
+  <div class="note kr"><span class="tag">На КР</span>
+    <p>Так выглядит программа «с сохранением» для PL3. Не хватает одного: устойчивости. Если файл испортят, если к нему не будет доступа или вместо числа введут слово, программа упадёт. Защиту от этого через <code>try</code> и <code>except</code> разберём на следующей лекции — это следующее задание лектора.</p>
+  </div>
+
+  <div class="lab" id="w-bugs">
+    <div class="lab-head"><b>Тренажёр 4</b><h3>Охота на баги</h3></div>
+    <div class="lab-body">
+      <p>В каждой программе одна ошибка. Щёлкни по строке, которую нужно исправить.</p>
+      <div class="chipset" id="bug-tabs" role="tablist" aria-label="Программы с ошибками"></div>
+      <div id="bug-cases" style="margin-top:.9rem">
+        <div class="bug-case" data-answer="7">
+          <p class="bug-q">Сохранить список и прочитать его обратно.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-c">import</span> <span class="t-t">pickle</span></code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code><span class="t-v">towns</span> = [<span class="t-s">"Бонн"</span>, <span class="t-s">"Трир"</span>]</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"towns.pkl"</span>, <span class="t-s">"wb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>    <span class="t-t">pickle</span>.<span class="t-f">dump</span>(<span class="t-v">towns</span>, <span class="t-v">f</span>)</code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"towns.pkl"</span>, <span class="t-s">"rb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code>    <span class="t-t">pickle</span>.<span class="t-f">load</span>(<span class="t-v">towns</span>, <span class="t-v">f</span>)</code></button><button type="button" class="bug-line" data-n="8"><span class="bug-n">8</span><code><span class="t-f">print</span>(<span class="t-v">towns</span>)</code></button></div><pre class="bug-msg scroll" hidden>Traceback (most recent call last):
+  File "towns.py", line 7, in &lt;module&gt;
+    pickle.load(towns, f)
+TypeError: load() takes exactly 1 positional argument (2 given)</pre>
+          <p class="say bug-why" hidden>Верно. Частая ошибка: <code>load</code> получает только файл и возвращает данные. Нужно <code>towns = pickle.load(f)</code>.</p>
+        </div>
+        <div class="bug-case" data-answer="4" data-near="5" hidden>
+          <p class="bug-q">Программа должна сохранить оценки в файл.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-c">import</span> <span class="t-t">pickle</span></code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code><span class="t-v">grades</span> = {<span class="t-s">"Анна"</span>: [<span class="t-n">1.7</span>, <span class="t-n">2.3</span>]}</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"grades.pkl"</span>, <span class="t-s">"w"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>    <span class="t-t">pickle</span>.<span class="t-f">dump</span>(<span class="t-v">grades</span>, <span class="t-v">f</span>)</code></button></div><pre class="bug-msg scroll" hidden>Traceback (most recent call last):
+  File "grades.py", line 5, in &lt;module&gt;
+    pickle.dump(grades, f)
+TypeError: write() argument must be str, not bytes</pre>
+          <p class="say bug-why" hidden>Верно. pickle пишет байты, а режим <code>"w"</code> принимает только строки. Нужен режим <code>"wb"</code>.</p>
+        </div>
+        <div class="bug-case" data-answer="4" hidden>
+          <p class="bug-q">При первом запуске файла ещё нет — программа должна начать с пустого словаря.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-c">import</span> <span class="t-t">pickle</span></code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code><span class="t-v">filename</span> = <span class="t-s">"best.pkl"</span></code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-v">filename</span>, <span class="t-s">"rb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>    <span class="t-v">scores</span> = <span class="t-t">pickle</span>.<span class="t-f">load</span>(<span class="t-v">f</span>)</code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code><span class="t-f">print</span>(<span class="t-v">scores</span>)</code></button></div><pre class="bug-msg scroll" hidden>Traceback (most recent call last):
+  File "first_run.py", line 4, in &lt;module&gt;
+    with open(filename, "rb") as f:
+FileNotFoundError: [Errno 2] No such file or directory: 'best.pkl'</pre>
+          <p class="say bug-why" hidden>Верно. Файл открывается без проверки. При первом запуске его нет, и <code>open</code> выдаёт <code>FileNotFoundError</code>. Перед открытием нужно <code>if os.path.exists(filename):</code>, а иначе — <code>scores = {}</code>.</p>
+        </div>
+        <div class="bug-case" data-answer="3" hidden>
+          <p class="bug-q">Программа должна записать в журнал две строки.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"journal.txt"</span>, <span class="t-s">"w"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>    <span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-s">"первая строка\n"</span>)</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code><span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-s">"вторая строка\n"</span>)</code></button></div><pre class="bug-msg scroll" hidden>Traceback (most recent call last):
+  File "journal.py", line 3, in &lt;module&gt;
+    f.write("вторая строка\n")
+ValueError: I/O operation on closed file.</pre>
+          <p class="say bug-why" hidden>Верно. Третья строка без отступа, то есть уже после блока <code>with</code>, а там файл закрыт. Строку нужно сдвинуть внутрь блока.</p>
+        </div>
+        <div class="bug-case" data-answer="3" hidden>
+          <p class="bug-q">Программа должна вывести корень из 16.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-c">from</span> <span class="t-t">math</span> <span class="t-c">import</span> <span class="t-t">sqrt</span></code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code><span class="t-f">print</span>(<span class="t-t">math</span>.<span class="t-f">sqrt</span>(<span class="t-n">16</span>))</code></button></div><pre class="bug-msg scroll" hidden>Traceback (most recent call last):
+  File "root.py", line 3, in &lt;module&gt;
+    print(math.sqrt(16))
+NameError: name 'math' is not defined</pre>
+          <p class="say bug-why" hidden>Верно. <code>from math import sqrt</code> подключает только имя <code>sqrt</code>, а имени <code>math</code> в программе нет. Раз <code>sqrt</code> подключён напрямую, в третьей строке пишут просто <code>sqrt(16)</code>.</p>
+        </div>
+        <div class="bug-case" data-answer="2" hidden>
+          <p class="bug-q">Каждая тренировка дописывается в журнал. После двух тренировок в нём должны быть обе.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-k">def</span> <span class="t-f">add_training</span>(<span class="t-v">text</span>):</code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>    <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"log.txt"</span>, <span class="t-s">"w"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code>        <span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-v">text</span> + <span class="t-s">"\n"</span>)</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code><span class="t-f">add_training</span>(<span class="t-s">"бег 5 км"</span>)</code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code><span class="t-f">add_training</span>(<span class="t-s">"бассейн 1 км"</span>)</code></button><button type="button" class="bug-line" data-n="8"><span class="bug-n">8</span><code><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"log.txt"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</code></button><button type="button" class="bug-line" data-n="9"><span class="bug-n">9</span><code>    <span class="t-f">print</span>(<span class="t-v">f</span>.<span class="t-f">read</span>())</code></button></div><pre class="bug-msg scroll plain" hidden>Что на экране:
+бассейн 1 км</pre>
+          <p class="say bug-why" hidden>Верно. Режим <code>"w"</code> стирает файл при каждом открытии, и в журнале остаётся только последняя тренировка. Дописывать в конец — режим <code>"a"</code>.</p>
+        </div>
+      </div>
+      <p class="say" id="bug-say" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Начальные данные — в <code>load_data</code>: они нужны, только если файла нет.</li>
+    <li>В <code>main</code>: загрузка при старте, <code>save_data</code> после каждого успешного изменения.</li>
+    <li>Остальные функции не меняются.</li>
+  </ul></div>
+</section>
+
+<!-- ============ ИТОГИ ============ -->
+<section class="sec" id="summary" data-toc="Итоги лекции">
+  <header class="sec-head"><span class="sec-num">Σ</span><div><h2>Итоги лекции</h2><p>Пять фактов и пять терминов</p></div></header>
+  <div class="sum-grid">
+    <div class="tile c"><h3>5 главных фактов</h3>
+      <ol>
+        <li>Модуль — файл <code>.py</code>. Подключают его через <code>import</code>, <code>from … import</code> или <code>import … as</code>.</li>
+        <li>Свой модуль — второй файл в той же папке. Его проверки пишут под <code>if __name__ == "__main__":</code>.</li>
+        <li>Файл открывают в блоке <code>with open(…)</code>: <code>"w"</code> стирает, <code>"a"</code> дописывает, <code>"r"</code> читает.</li>
+        <li><code>pickle.dump</code> и <code>pickle.load</code> сохраняют и загружают любые данные Python, режимы <code>"wb"</code> и <code>"rb"</code>.</li>
+        <li>Данные загружают при старте (если файла нет — начальные) и сохраняют после каждого изменения.</li>
+      </ol>
+    </div>
+    <div class="tile b"><h3>5 ключевых терминов</h3>
+      <dl>
+        <dt>Модуль</dt><dd>Файл с кодом, который можно подключить.</dd>
+        <dt>Стандартный модуль</dt><dd>Идёт вместе с Python: <code>math</code>, <code>os</code>, <code>pickle</code>, <code>time</code>.</dd>
+        <dt>Режим файла</dt><dd>Что делать с файлом: записать, дописать, прочитать.</dd>
+        <dt>pickle</dt><dd>Модуль, который сохраняет данные Python в файл и восстанавливает их.</dd>
+        <dt>Сохранение данных</dt><dd>Данные переживают перезапуск: лектор называет это Persistenz.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="tbl-wrap scroll" tabindex="0"><table>
+    <thead><tr><th>Хочу</th><th>Пишу</th></tr></thead>
+    <tbody>
+      <tr><td>Подключить модуль целиком</td><td><code class="py"><span class="t-c">import</span> <span class="t-t">math</span></code> → <code class="py"><span class="t-v">math</span>.<span class="t-f">sqrt</span>(<span class="t-n">16</span>)</code></td></tr>
+      <tr><td>Подключить одно имя</td><td><code class="py"><span class="t-c">from</span> <span class="t-t">math</span> <span class="t-c">import</span> <span class="t-t">pi</span></code> → <code class="py"><span class="t-v">pi</span></code></td></tr>
+      <tr><td>Подключить свой модуль</td><td><code class="py"><span class="t-c">import</span> <span class="t-t">money</span></code> (файл money.py рядом)</td></tr>
+      <tr><td>Проверки внутри модуля</td><td><code class="py"><span class="t-c">if</span> <span class="t-v">__name__</span> == <span class="t-s">"__main__"</span>:</code></td></tr>
+      <tr><td>Записать текст</td><td><code class="py"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"a.txt"</span>, <span class="t-s">"w"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</code></td></tr>
+      <tr><td>Дописать строку</td><td><code class="py"><span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-v">text</span> + <span class="t-s">"\n"</span>)</code> в режиме <code class="py"><span class="t-s">"a"</span></code></td></tr>
+      <tr><td>Прочитать по строкам</td><td><code class="py"><span class="t-c">for</span> <span class="t-v">line</span> <span class="t-k">in</span> <span class="t-v">f</span>:</code> и <code class="py"><span class="t-v">line</span>.<span class="t-f">strip</span>()</code></td></tr>
+      <tr><td>Сохранить данные</td><td><code class="py"><span class="t-v">pickle</span>.<span class="t-f">dump</span>(<span class="t-v">data</span>, <span class="t-v">f</span>)</code> в режиме <code class="py"><span class="t-s">"wb"</span></code></td></tr>
+      <tr><td>Загрузить данные</td><td><code class="py"><span class="t-v">data</span> = <span class="t-v">pickle</span>.<span class="t-f">load</span>(<span class="t-v">f</span>)</code> в режиме <code class="py"><span class="t-s">"rb"</span></code></td></tr>
+      <tr><td>Проверить, есть ли файл</td><td><code class="py"><span class="t-v">os</span>.<span class="t-v">path</span>.<span class="t-f">exists</span>(<span class="t-v">filename</span>)</code></td></tr>
+      <tr><td>Замерить время</td><td><code class="py"><span class="t-v">time</span>.<span class="t-f">perf_counter</span>()</code> до и после</td></tr>
+      <tr><td>Все порядки элементов</td><td><code class="py"><span class="t-f">permutations</span>(<span class="t-v">items</span>)</code> из <code class="py"><span class="t-v">itertools</span></code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ ПРОВЕРЬ СЕБЯ ============ -->
+<section class="sec" id="quiz" data-toc="Проверь себя">
+  <header class="sec-head"><span class="sec-num">?</span><div><h2>Проверь себя</h2><p>Восемь вопросов</p></div></header>
+  <p>Сначала ответь сам — вслух или на бумаге. Потом открой ответ и честно отметь результат.</p>
+  <div class="quiz">
+    <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button class="btn ghost quiz-toggle" type="button">Открыть все ответы</button></div>
+
+    <details class="q"><summary><span>Чем <code>import math</code> отличается от <code>from math import pi</code>? Как обратиться к числу π в каждом случае?</span></summary>
+      <div class="a"><p>После <code>import math</code> в программе есть имя <code>math</code>, и к π обращаются так: <code>math.pi</code>. После <code>from math import pi</code> есть только имя <code>pi</code>, а имени <code>math</code> нет.</p></div></details>
+
+    <details class="q"><summary><span>Зачем писать имя модуля перед функцией, например <code>math.sqrt</code>, если можно подключить <code>sqrt</code> напрямую?</span></summary>
+      <div class="a"><p>Чтобы имена не сталкивались. Своя переменная или функция с тем же именем закроет подключённое имя, а <code>math.sqrt</code> не спутаешь ни с чем. Кроме того, по записи сразу видно, откуда функция.</p></div></details>
+
+    <details class="q"><summary><span>Что нужно, чтобы <code>import money</code> нашёл твой файл <code>money.py</code>? Зачем в модуле <code>if __name__ == "__main__":</code>?</span></summary>
+      <div class="a"><p>Файл должен лежать в той же папке, что и программа, а программу запускают как файл (F5). Под <code>if __name__ == "__main__":</code> пишут проверки модуля: они выполняются, только когда запущен сам модуль, а при подключении — нет.</p></div></details>
+
+    <details class="q"><summary><span>Чем отличаются режимы <code>"w"</code>, <code>"a"</code> и <code>"r"</code>? Что станет со старым содержимым файла при открытии в <code>"w"</code>?</span></summary>
+      <div class="a"><p><code>"w"</code> записывает заново и стирает старое содержимое сразу при открытии. <code>"a"</code> дописывает в конец. <code>"r"</code> читает, а если файла нет — <code>FileNotFoundError</code>.</p></div></details>
+
+    <details class="q"><summary><span>Почему для pickle нужен режим <code>"wb"</code>, а для текста — <code>"w"</code> с <code>encoding="utf-8"</code>?</span></summary>
+      <div class="a"><p>pickle пишет байты, а не текст: режим с буквой b — двоичный, кодировка ему не нужна. Текстовый режим принимает строки и переводит их в байты по кодировке; без <code>utf-8</code> в Windows русские буквы могут не записаться.</p></div></details>
+
+    <details class="q"><summary><span>Что делает блок <code>with</code>? Почему после него нельзя писать в файл?</span></summary>
+      <div class="a"><p><code>with</code> открывает файл и сам закрывает его, когда блок закончился, — даже если внутри была ошибка. После блока файл закрыт, и <code>write</code> даёт <code>ValueError: I/O operation on closed file</code>.</p></div></details>
+
+    <details class="q"><summary><span>Что будет при первом запуске программы, которая сразу открывает файл данных в режиме <code>"rb"</code>? Как это обойти?</span></summary>
+      <div class="a"><p>Файла ещё нет, и <code>open</code> выдаст <code>FileNotFoundError</code>. Перед открытием проверяют <code>os.path.exists(filename)</code>: если файла нет, берут начальные данные.</p></div></details>
+
+    <details class="q"><summary><span>Почему данные сохраняют после каждого изменения, а не один раз при выходе?</span></summary>
+      <div class="a"><p>Если программа упадёт или ядро перезапустят до выхода, всё, что сделано за запуск, пропадёт. Сохранение после каждого изменения теряет в худшем случае одно действие.</p></div></details>
+  </div>
+
+  <div class="foot">
+    <h2>Что дальше</h2>
+    <p>Лабораторная 9: три задачи на занятии и одна дома. Следующая лекция — обработка ошибок: программа, которая не падает от слова вместо числа и от удалённого файла. Вместе с сегодняшней темой и функциями это и есть PL3.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+/* Общие механики лекции: тема, прогресс чтения, оглавление, копирование кода, «Проверь себя». */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+
+  /* --- три темы: светлая, тёмная, системная --- */
+  var KEY = 'py-course-theme';
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var choice = 'system';
+  try { choice = localStorage.getItem(KEY) || 'system'; } catch (e) { /* хранилище недоступно */ }
+  function applyTheme() {
+    var eff = choice === 'system' ? (mq && mq.matches ? 'dark' : 'light') : choice;
+    root.setAttribute('data-theme', eff);
+    $$('.themes button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-set') === choice));
+    });
+  }
+  $$('.themes button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      choice = b.getAttribute('data-set');
+      try { localStorage.setItem(KEY, choice); } catch (e) { /* не страшно */ }
+      applyTheme();
+    });
+  });
+  if (mq) {
+    var onMq = function () { if (choice === 'system') applyTheme(); };
+    if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+  }
+  applyTheme();
+
+  /* --- прогресс чтения и подсветка раздела в оглавлении --- */
+  var bar = $('.progress i');
+  var toc = $('#toc');
+  var links = $$('#toc a');
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var ticking = false;
+  function onScroll() {
+    ticking = false;
+    var max = root.scrollHeight - window.innerHeight;
+    var y = window.pageYOffset || root.scrollTop || 0;
+    if (bar) bar.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+    var cur = -1;
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i] && secs[i].getBoundingClientRect().top <= 140) cur = i;
+    }
+    if (max > 0 && y >= max - 2) cur = secs.length - 1;
+    links.forEach(function (a, i) {
+      a.classList.toggle('active', i === cur);
+      a.classList.toggle('done', i < cur);
+      if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    if (cur >= 0 && toc && toc.scrollHeight > toc.clientHeight && !toc.classList.contains('open')) {
+      var a = links[cur];
+      var top = a.offsetTop - toc.clientHeight / 2 + a.offsetHeight / 2;
+      toc.scrollTop = Math.max(0, top);
+    }
+  }
+  function requestTick() { if (!ticking) { ticking = true; (window.requestAnimationFrame || setTimeout)(onScroll); } }
+  window.addEventListener('scroll', requestTick, { passive: true });
+  window.addEventListener('resize', requestTick);
+  onScroll();
+
+  /* --- оглавление на телефоне --- */
+  var tocBtn = $('.toc-btn');
+  function closeToc() { if (toc) toc.classList.remove('open'); if (tocBtn) tocBtn.setAttribute('aria-expanded', 'false'); }
+  if (tocBtn && toc) {
+    tocBtn.addEventListener('click', function () {
+      var open = toc.classList.toggle('open');
+      tocBtn.setAttribute('aria-expanded', String(open));
+    });
+    links.forEach(function (a) { a.addEventListener('click', closeToc); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeToc(); });
+    document.addEventListener('click', function (e) {
+      if (toc.classList.contains('open') && !toc.contains(e.target) && !tocBtn.contains(e.target)) closeToc();
+    });
+  }
+
+  /* --- кнопка «Копировать» на каждом блоке кода --- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy'));
+    });
+  }
+  $$('.code .copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = $('pre code', btn.closest('.code'));
+      var text = $$('.l', code).map(function (l) { return l.textContent; }).join('\n');
+      copyText(text).then(function () { flash(btn, 'Скопировано', 'ok'); }, function () { flash(btn, 'Не вышло', ''); });
+    });
+  });
+  function flash(btn, label, cls) {
+    var old = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', old);
+    btn.textContent = label;
+    if (cls) btn.classList.add(cls);
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.textContent = old; btn.classList.remove('ok'); }, 1600);
+  }
+
+  /* --- «Проверь себя»: раскрытие ответов и самооценка --- */
+  var quiz = $('.quiz');
+  if (quiz) {
+    var qs = $$('.q', quiz);
+    var score = $('.quiz-score');
+    var toggleAll = $('.quiz-toggle');
+    function updateScore() {
+      var yes = qs.filter(function (q) { return q.getAttribute('data-mark') === 'yes'; }).length;
+      var marked = qs.filter(function (q) { return q.hasAttribute('data-mark'); }).length;
+      if (score) score.textContent = marked ? 'Знал ответ: ' + yes + ' из ' + qs.length : 'Вопросов: ' + qs.length + '. Сначала ответь сам, потом открой ответ.';
+    }
+    qs.forEach(function (q) {
+      var box = document.createElement('div');
+      box.className = 'mark';
+      [['yes', 'Я ответил верно'], ['no', 'Надо повторить']].forEach(function (pair) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn ghost'; b.textContent = pair[1];
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () {
+          q.setAttribute('data-mark', pair[0]);
+          $$('.btn', box).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          updateScore();
+        });
+        box.appendChild(b);
+      });
+      $('.a', q).appendChild(box);
+    });
+    if (toggleAll) {
+      toggleAll.addEventListener('click', function () {
+        var open = qs.some(function (q) { return !q.open; });
+        qs.forEach(function (q) { q.open = open; });
+        toggleAll.textContent = open ? 'Скрыть все ответы' : 'Открыть все ответы';
+      });
+    }
+    updateScore();
+  }
+})();
+
+/* Общие помощники тренажёров: значения «как в Python» и «Охота на баги». */
+(function () {
+  'use strict';
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* --- как Python показывает значения --- */
+  function pyRepr(s) {
+    var body = s.replace(/\\/g, '\\\\');
+    if (s.indexOf("'") >= 0 && s.indexOf('"') < 0) return '"' + body + '"';
+    return "'" + body.replace(/'/g, "\\'") + "'";
+  }
+  function pyFloat(x) {
+    if (isNaN(x)) return 'nan';
+    if (!isFinite(x)) return x < 0 ? '-inf' : 'inf';
+    if (Object.is(x, -0)) return '-0.0';
+    var a = Math.abs(x);
+    if (a !== 0 && (a >= 1e16 || a < 1e-4)) {
+      return x.toExponential().replace(/e([+-])(\d)$/, 'e$10$2');
+    }
+    return Number.isInteger(x) ? x.toFixed(0) + '.0' : String(x);
+  }
+  function pyFixed(x, d) {               /* как f"{x:.df}": округление «к чётному» при точной половине */
+    var neg = x < 0 || Object.is(x, -0);
+    var s = Math.abs(x).toFixed(Math.min(100, d + 30));
+    var dot = s.indexOf('.');
+    var keep = s.slice(0, dot) + s.slice(dot + 1, dot + 1 + d);
+    var tail = s.slice(dot + 1 + d);
+    var n = BigInt(keep);
+    var c = tail.charAt(0);
+    if (c > '5' || (c === '5' && (/[1-9]/.test(tail.slice(1)) || n % 2n === 1n))) n += 1n;
+    var t = n.toString();
+    while (t.length <= d) t = '0' + t;
+    return (neg ? '-' : '') + (d ? t.slice(0, t.length - d) + '.' + t.slice(t.length - d) : t);
+  }
+  function pyPad(n, width) {             /* как f"{n:0Wd}" */
+    var neg = n < 0n;
+    var digits = (neg ? -n : n).toString();
+    while (digits.length + (neg ? 1 : 0) < width) digits = '0' + digits;
+    return (neg ? '-' : '') + digits;
+  }
+  var RE_INT = /^[+-]?\d+(?:_\d+)*$/;
+  var RE_FLOAT = /^[+-]?(?:\d+(?:_\d+)*\.?(?:\d+(?:_\d+)*)?|\.\d+(?:_\d+)*)(?:[eE][+-]?\d+(?:_\d+)*)?$/;
+  var RE_SPECIAL = /^[+-]?(?:inf|infinity|nan)$/i;
+  function parseInt_(text) {
+    var t = text.trim();
+    return RE_INT.test(t) ? BigInt(t.replace(/_/g, '')) : null;
+  }
+  function parseFloat_(text) {
+    var t = text.trim();
+    if (RE_FLOAT.test(t)) return parseFloat(t.replace(/_/g, ''));
+    if (RE_SPECIAL.test(t)) { var low = t.toLowerCase(); return low.indexOf('nan') >= 0 ? NaN : (low.charAt(0) === '-' ? -Infinity : Infinity); }
+    return null;
+  }
+  window.PyKit = { $: $, $$: $$, el: el, pyRepr: pyRepr, pyFloat: pyFloat, pyFixed: pyFixed, pyPad: pyPad,
+    parseInt_: parseInt_, parseFloat_: parseFloat_, RE_INT: RE_INT, RE_FLOAT: RE_FLOAT };
+
+  /* --- «Охота на баги»: работает в любой лекции, где есть #bug-tabs и .bug-case --- */
+  (function () {
+    var tabs = $('#bug-tabs'); if (!tabs) return;
+    var cases = $$('.bug-case'), say = $('#bug-say'), solved = cases.map(function () { return false; });
+    function show(k) {
+      cases.forEach(function (c, j) { c.hidden = j !== k; });
+      $$('button', tabs).forEach(function (b, j) { b.setAttribute('aria-selected', String(j === k)); });
+      status();
+    }
+    function status() {
+      var n = solved.filter(Boolean).length;
+      say.textContent = n === cases.length ? 'Все баги пойманы. Так же ищи ошибки в своих программах: тип ошибки, номер строки, строка выше.'
+        : 'Поймано багов: ' + n + ' из ' + cases.length + '.';
+      $$('button', tabs).forEach(function (b, j) { b.textContent = 'Баг ' + (j + 1) + (solved[j] ? ' ✓' : ''); });
+    }
+    cases.forEach(function (c, k) {
+      var tab = el('button', '', 'Баг ' + (k + 1));
+      tab.type = 'button'; tab.setAttribute('role', 'tab');
+      tab.addEventListener('click', function () { show(k); });
+      tabs.appendChild(tab);
+      var answer = c.getAttribute('data-answer'), near = c.getAttribute('data-near');
+      var msg = $('.bug-msg', c), why = $('.bug-why', c);
+      var hint = el('p', 'say'); hint.hidden = true; hint.setAttribute('aria-live', 'polite');
+      c.appendChild(hint);
+      $$('.bug-line', c).forEach(function (line) {
+        line.addEventListener('click', function () {
+          var n = line.getAttribute('data-n');
+          $$('.bug-line', c).forEach(function (l) { l.classList.remove('miss'); });
+          if (n === answer) {
+            line.classList.add('hit'); msg.hidden = false; why.hidden = false; hint.hidden = true;
+            solved[k] = true; status();
+          } else if (!solved[k]) {
+            line.classList.add('miss'); hint.hidden = false;
+            hint.textContent = n === near
+              ? 'Почти. Именно на этой строке Python остановится. Но чинить нужно не её: причина появилась раньше. Откуда взялось значение?'
+              : 'Нет, эта строка в порядке. Прочитай программу сверху вниз, как это делает Python.';
+          }
+        });
+      });
+    });
+    show(0);
+  })();
+})();
+
+/* Длинный код внутри текста может переноситься, короткий — нет (иначе на телефоне он вылезает за край). */
+(function () {
+  'use strict';
+  var list = document.querySelectorAll('main p code, main li code, main summary code, main dd code, .note code');
+  Array.prototype.forEach.call(list, function (c) {
+    if (c.closest('pre, .steplist, .bug-line, .expr, .lab table') === null && c.textContent.length > 22) c.classList.add('wrap');
+  });
+})();
+
+</script>
+<script>
+/* ===== Тренажёры лекции 9 ===== */
+(function () {
+  'use strict';
+  var K = window.PyKit, $ = K.$, $$ = K.$$, el = K.el;
+
+  /* Чистая логика тренажёров. Её сверяет с настоящим Python файл test_js_helpers.py. */
+  var Fn = {
+    FORMS: [['import math', ['math']], ['from math import pi, sqrt', ['pi', 'sqrt']], ['import math as m', ['m']]],
+    /* тренажёр 1: результат выражения после способа подключения form */
+    importResult: function (form, expr) {
+      var have = Fn.FORMS[form][1], first = expr.split(/[.(]/)[0];
+      if (have.indexOf(first) < 0) return { error: "NameError: name '" + first + "' is not defined" };
+      return { value: expr.indexOf('sqrt') >= 0 ? '4.0' : '3.141592653589793' };
+    },
+    /* тренажёр 2: действие с файлом notes.txt. state = {exists, lines}; op = w | a | r | del */
+    fileOp: function (state, op, text) {
+      var s = { exists: state.exists, lines: state.lines.slice() }, screen = null, error = null;
+      if (op === 'w') { s.exists = true; s.lines = [text]; }
+      else if (op === 'a') { if (!s.exists) s.lines = []; s.exists = true; s.lines.push(text); }
+      else if (op === 'r') {
+        if (!s.exists) error = "FileNotFoundError: [Errno 2] No such file or directory: 'notes.txt'";
+        else screen = s.lines.slice();
+      } else if (op === 'del') { s.exists = false; s.lines = []; }
+      return { state: s, screen: screen, error: error };
+    },
+    /* тренажёр 3: программа со списком покупок. state = {running, memory, disk}; disk = null — файла нет */
+    runOp: function (state, op, item, autosave) {
+      var s = { running: state.running, memory: state.memory ? state.memory.slice() : null,
+                disk: state.disk ? state.disk.slice() : null };
+      if (op === 'start' && !s.running) { s.running = true; s.memory = s.disk ? s.disk.slice() : []; }
+      else if (op === 'add' && s.running) { s.memory.push(item); if (autosave) s.disk = s.memory.slice(); }
+      else if (op === 'restart') { s.running = false; s.memory = null; }
+      else if (op === 'del') { s.disk = null; }
+      return s;
+    }
+  };
+  window.__fn9 = Fn;
+
+  /* --- Тренажёр 1: что доступно после import --- */
+  (function () {
+    var forms = $$('#im-form button'); if (!forms.length) return;
+    var out = $('#im-out'), say = $('#im-say'), form = 0, expr = 'math.pi';
+    function draw() {
+      var r = Fn.importResult(form, expr);
+      out.textContent = '';
+      out.appendChild(document.createTextNode(Fn.FORMS[form][0] + '\nprint(' + expr + ')\nрезультат:  '));
+      out.appendChild(el('span', r.error ? 'bad' : 'res', r.error || r.value));
+      var have = Fn.FORMS[form][1].join(', ');
+      say.textContent = (r.error ? 'Такого имени в программе нет. ' : 'Работает. ') +
+        'После строки «' + Fn.FORMS[form][0] + '» в программе появились имена: ' + have + '.';
+    }
+    forms.forEach(function (b, k) {
+      b.addEventListener('click', function () {
+        form = k; forms.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); draw();
+      });
+    });
+    $$('#im-expr button').forEach(function (b) {
+      b.addEventListener('click', function () { expr = b.textContent; draw(); });
+    });
+    draw();
+  })();
+
+  /* --- Тренажёр 2: режимы открытия файла --- */
+  (function () {
+    var ops = $('#fm-ops'); if (!ops) return;
+    var code = $('#fm-code'), file = $('#fm-file'), screen = $('#fm-screen'), say = $('#fm-say'), field = $('#fm-text');
+    var state = { exists: false, lines: [] };
+    var SAY = {
+      w: 'Режим "w" стёр всё, что было в файле, и записал одну строку. Если файла не было, он появился.',
+      a: 'Режим "a" дописал строку в конец. Старые строки на месте. Если файла не было, он появился.',
+      r: 'Режим "r" прочитал файл строка за строкой.',
+      rmiss: 'Файла нет — прочитать нечего. Это та самая ошибка первого запуска: перед чтением проверяют os.path.exists.',
+      del: 'Файл удалён с диска — как при первом запуске программы.'
+    };
+    function showFile(fresh) {
+      file.textContent = '';
+      if (!state.exists) { file.appendChild(el('li', 'none', 'файла нет')); return; }
+      if (!state.lines.length) file.appendChild(el('li', 'none', '(пусто)'));
+      state.lines.forEach(function (line, k) { file.appendChild(el('li', fresh === k ? 'new' : '', line)); });
+    }
+    function run(op) {
+      var text = field.value.trim() || 'строка', r = Fn.fileOp(state, op, text), fresh = null;
+      if (op === 'w') { code.textContent = 'with open("notes.txt", "w", encoding="utf-8") as f:\n    f.write("' + text + '\\n")'; fresh = 0; }
+      if (op === 'a') { code.textContent = 'with open("notes.txt", "a", encoding="utf-8") as f:\n    f.write("' + text + '\\n")'; fresh = r.state.lines.length - 1; }
+      if (op === 'r') code.textContent = 'with open("notes.txt", "r", encoding="utf-8") as f:\n    for line in f:\n        print(line.strip())';
+      if (op === 'del') code.textContent = '# файл удалён с диска';
+      state = r.state;
+      showFile(fresh);
+      screen.textContent = r.error ? r.error : (r.screen ? (r.screen.join('\n') || '(пусто)') : '');
+      say.textContent = op === 'r' && r.error ? SAY.rmiss : SAY[op];
+    }
+    $$('button', ops).forEach(function (b) { b.addEventListener('click', function () { run(b.getAttribute('data-op')); }); });
+    code.textContent = '# выбери действие';
+    showFile(null);
+    screen.textContent = '';
+    say.textContent = 'Файла notes.txt пока нет. Начни с режима "r", чтобы увидеть ошибку, или сразу запиши строку.';
+  })();
+
+  /* --- Тренажёр 3: память и диск --- */
+  (function () {
+    var ops = $('#pr-ops'); if (!ops) return;
+    var mem = $('#pr-mem'), disk = $('#pr-disk'), box = $('#pr-mem-box'), say = $('#pr-say'), auto = $('#pr-auto');
+    var ITEMS = ['хлеб', 'сыр', 'молоко', 'яблоки', 'чай', 'кофе', 'масло', 'рис'];
+    var state = { running: false, memory: null, disk: null }, next = 0;
+    function list(target, items, empty) {
+      target.textContent = '';
+      if (items === null) { target.appendChild(el('li', 'none', empty)); return; }
+      if (!items.length) target.appendChild(el('li', 'none', '[] — пустой список'));
+      items.forEach(function (x) { target.appendChild(el('li', '', x)); });
+    }
+    function draw(msg) {
+      list(mem, state.memory, 'программа не запущена');
+      list(disk, state.disk, 'файла нет');
+      box.className = 'box' + (state.running ? ' live' : ' off');
+      $$('button', ops).forEach(function (b) {
+        var op = b.getAttribute('data-op');
+        b.disabled = (op === 'add' && !state.running) || (op === 'start' && state.running);
+      });
+      say.textContent = msg;
+    }
+    $$('button', ops).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var op = b.getAttribute('data-op'), before = state, item = ITEMS[next % ITEMS.length], msg;
+        state = Fn.runOp(state, op, item, auto.checked);
+        if (op === 'start') msg = before.disk ? 'Программа запустилась и загрузила список из файла: os.path.exists вернул True, затем pickle.load.'
+                                              : 'Файла нет — программа начала с пустого списка. Так проходит самый первый запуск.';
+        if (op === 'add') {
+          next++;
+          msg = auto.checked ? 'Покупка «' + item + '» добавлена в память, и список сразу сохранён в файл.'
+                             : 'Покупка «' + item + '» есть только в памяти: сохранение выключено. Перезапусти ядро — и она пропадёт.';
+        }
+        if (op === 'restart') msg = 'Ядро перезапущено: память программы очищена. На диске осталось только то, что успели сохранить.';
+        if (op === 'del') msg = 'Файл удалён. Следующий запуск будет как первый.';
+        draw(msg);
+      });
+    });
+    draw('Нажми «запустить программу». Файла shop.pkl пока нет.');
+  })();
+})();
+</script>
+</body>
+</html>
